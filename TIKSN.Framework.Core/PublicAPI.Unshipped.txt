@@ -459,6 +459,25 @@ TIKSN.Collections.Triad<T>.Second.get -> T
 TIKSN.Collections.Triad<T>.Third.get -> T
 TIKSN.Collections.Triad<T>.ToValueTuple() -> (T, T, T)
 TIKSN.Collections.Triad<T>.Zip<TOther, TResult>(TIKSN.Collections.Triad<TOther>! other, System.Func<T, TOther, TResult>! zipper) -> TIKSN.Collections.Triad<TResult>!
+TIKSN.IO.BinaryIOExtensions
+static TIKSN.IO.BinaryIOExtensions.ReadIntegerAsync<T>(this System.IO.Stream! source, System.Memory<byte> buffer, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<T>
+static TIKSN.IO.BinaryIOExtensions.ReadIntegerAsync<T>(this System.IO.Stream! source, System.Memory<byte> buffer, bool littleEndian, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<T>
+static TIKSN.IO.BinaryIOExtensions.ReadIntegerAsync<T>(this System.IO.Pipelines.PipeReader! source, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<T>
+static TIKSN.IO.BinaryIOExtensions.ReadIntegerAsync<T>(this System.IO.Pipelines.PipeReader! source, bool littleEndian, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<T>
+static TIKSN.IO.BinaryIOExtensions.ReadStringAsync(this System.IO.Stream! source, System.Text.Encoding! encoding, DotNext.IO.LengthFormat lengthFormat, System.Memory<byte> buffer, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<string!>
+static TIKSN.IO.BinaryIOExtensions.ReadStringAsync(this System.IO.Pipelines.PipeReader! source, System.Text.Encoding! encoding, DotNext.IO.LengthFormat lengthFormat, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<string!>
+static TIKSN.IO.BinaryIOExtensions.ReadValueAsync<T>(this System.IO.Stream! source, System.Memory<byte> buffer, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<T>
+static TIKSN.IO.BinaryIOExtensions.ReadValueAsync<T>(this System.IO.Pipelines.PipeReader! source, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<T>
+static TIKSN.IO.BinaryIOExtensions.WriteBufferAsync(this System.IO.Stream! destination, System.ReadOnlyMemory<byte> buffer, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
+static TIKSN.IO.BinaryIOExtensions.WriteBufferAsync(this System.IO.Pipelines.PipeWriter! destination, System.ReadOnlyMemory<byte> buffer, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<System.IO.Pipelines.FlushResult>
+static TIKSN.IO.BinaryIOExtensions.WriteIntegerAsync<T>(this System.IO.Stream! destination, T value, System.Memory<byte> buffer, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
+static TIKSN.IO.BinaryIOExtensions.WriteIntegerAsync<T>(this System.IO.Stream! destination, T value, System.Memory<byte> buffer, bool littleEndian, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
+static TIKSN.IO.BinaryIOExtensions.WriteIntegerAsync<T>(this System.IO.Pipelines.PipeWriter! destination, T value, System.Memory<byte> buffer, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
+static TIKSN.IO.BinaryIOExtensions.WriteIntegerAsync<T>(this System.IO.Pipelines.PipeWriter! destination, T value, System.Memory<byte> buffer, bool littleEndian, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
+static TIKSN.IO.BinaryIOExtensions.WriteStringAsync(this System.IO.Stream! destination, System.ReadOnlyMemory<char> value, System.Text.Encoding! encoding, DotNext.IO.LengthFormat? lengthFormat, System.Memory<byte> buffer, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<long>
+static TIKSN.IO.BinaryIOExtensions.WriteStringAsync(this System.IO.Pipelines.PipeWriter! destination, System.ReadOnlyMemory<char> value, System.Text.Encoding! encoding, DotNext.IO.LengthFormat? lengthFormat, System.Memory<byte> buffer, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<long>
+static TIKSN.IO.BinaryIOExtensions.WriteValueAsync<T>(this System.IO.Stream! destination, T value, System.Memory<byte> buffer, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
+static TIKSN.IO.BinaryIOExtensions.WriteValueAsync<T>(this System.IO.Pipelines.PipeWriter! destination, T value, System.Memory<byte> buffer, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
 TIKSN.Mapping.DynamicMapper<TSource, TDestination>
 TIKSN.Mapping.DynamicMapper<TSource, TDestination>.DynamicMapper() -> void
 TIKSN.Mapping.DynamicMapper<TSource, TDestination>.Map(TSource source) -> TDestination
