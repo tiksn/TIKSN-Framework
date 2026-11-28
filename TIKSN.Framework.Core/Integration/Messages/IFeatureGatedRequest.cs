@@ -10,9 +10,9 @@ public sealed record AllFeatureFlagsRequirement(Seq<FeatureFlagRequirement> Requ
 
 #pragma warning disable CA1815
 public union FeatureFlagRequirement(
-FeatureFlagEnabledRequirement,
-AnyFeatureFlagRequirement,
-AllFeatureFlagsRequirement);
+    FeatureFlagEnabledRequirement,
+    AnyFeatureFlagRequirement,
+    AllFeatureFlagsRequirement);
 #pragma warning restore CA1815
 
 public interface IFeatureGatedRequest
