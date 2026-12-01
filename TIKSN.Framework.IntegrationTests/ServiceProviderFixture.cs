@@ -38,7 +38,7 @@ public class ServiceProviderFixture : IDisposable, IAsyncLifetime
         this.mongoDbContainer = new MongoDbBuilder("mongo:5")
             .WithReplicaSet("my-replica-set")
             .Build();
-        this.ravenDbContainer = new RavenDbBuilder("ravendb/ravendb:latest")
+        this.ravenDbContainer = new RavenDbBuilder("ravendb/ravendb")
             .Build();
     }
 
