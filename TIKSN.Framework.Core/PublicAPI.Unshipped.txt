@@ -476,3 +476,19 @@ TIKSN.Serialization.SourceGeneratedJsonDeserializer
 TIKSN.Serialization.SourceGeneratedJsonDeserializer.SourceGeneratedJsonDeserializer(System.Text.Json.Serialization.JsonSerializerContext! context) -> void
 TIKSN.Serialization.SourceGeneratedJsonSerializer
 TIKSN.Serialization.SourceGeneratedJsonSerializer.SourceGeneratedJsonSerializer(System.Text.Json.Serialization.JsonSerializerContext! context) -> void
+TIKSN.Data.Cache.Memory.ISieveCache<TKey, TValue>
+TIKSN.Data.Cache.Memory.ISieveCache<TKey, TValue>.FindOrCreateAsync(TKey key, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<LanguageExt.Option<TValue>>>! getFromSource, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<LanguageExt.Option<TValue>>
+TIKSN.Data.Cache.Memory.ISieveCache<TKey, TValue>.TryGetValue(TKey key, out TValue value) -> bool
+TIKSN.Data.Cache.Memory.SieveCache<TKey, TValue>
+TIKSN.Data.Cache.Memory.SieveCache<TKey, TValue>.DisposeAsync() -> System.Threading.Tasks.ValueTask
+TIKSN.Data.Cache.Memory.SieveCache<TKey, TValue>.FindOrCreateAsync(TKey key, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<LanguageExt.Option<TValue>>>! getFromSource, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<LanguageExt.Option<TValue>>
+TIKSN.Data.Cache.Memory.SieveCache<TKey, TValue>.SieveCache(Microsoft.Extensions.Options.IOptions<TIKSN.Data.Cache.Memory.SieveCacheOptions<TKey, TValue>!>! options) -> void
+TIKSN.Data.Cache.Memory.SieveCache<TKey, TValue>.TryGetValue(TKey key, out TValue value) -> bool
+TIKSN.Data.Cache.Memory.SieveCacheOptions<TKey, TValue>
+TIKSN.Data.Cache.Memory.SieveCacheOptions<TKey, TValue>.Capacity.get -> int?
+TIKSN.Data.Cache.Memory.SieveCacheOptions<TKey, TValue>.Capacity.set -> void
+TIKSN.Data.Cache.Memory.SieveCacheOptions<TKey, TValue>.Eviction.get -> System.Action<TKey, TValue>?
+TIKSN.Data.Cache.Memory.SieveCacheOptions<TKey, TValue>.Eviction.set -> void
+TIKSN.Data.Cache.Memory.SieveCacheOptions<TKey, TValue>.SieveCacheOptions() -> void
+TIKSN.Data.Cache.Memory.SieveCacheServiceCollectionExtensions
+static TIKSN.Data.Cache.Memory.SieveCacheServiceCollectionExtensions.AddSieveCache<TKey, TValue>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<TIKSN.Data.Cache.Memory.SieveCacheOptions<TKey, TValue>!>? configureOptions = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
