@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using LanguageExt;
 using NSubstitute;
 using ReactiveUI;
+using ReactiveUI.Binding;
 using Shouldly;
 using TIKSN.Concurrency;
 using TIKSN.UI.Events;
