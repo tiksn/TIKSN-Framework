@@ -17,10 +17,10 @@ public sealed class ClusterServiceCollectionExtensionsTests
     {
         var readiness = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var raftCluster = Substitute.For<IRaftCluster>();
-        raftCluster.Readiness.Returns(readiness.Task);
+        _ = raftCluster.Readiness.Returns(readiness.Task);
         var services = new ServiceCollection();
-        services.AddSingleton(raftCluster);
-        services.AddFrameworkCluster();
+        _ = services.AddSingleton(raftCluster);
+        _ = services.AddFrameworkCluster();
         using var provider = services.BuildServiceProvider();
 
         var probe = provider.GetRequiredService<IClusterReadinessProbe>();
