@@ -24,7 +24,10 @@ public sealed class BinaryIOExtensionsTests
         await stream.WriteIntegerAsync(0x10203040, buffer, littleEndian: false, cancellationToken: cancellationToken);
         stream.Position = 0;
 
-        var value = await stream.ReadIntegerAsync<int>(buffer, littleEndian: false, cancellationToken: cancellationToken);
+        var value = await stream.ReadIntegerAsync<int>(
+            buffer,
+            littleEndian: false,
+            cancellationToken: cancellationToken);
 
         value.ShouldBe(0x10203040);
         stream.ToArray().ShouldBe([0x10, 0x20, 0x30, 0x40]);
@@ -38,7 +41,12 @@ public sealed class BinaryIOExtensionsTests
         var buffer = new byte[128];
         var cancellationToken = TestContext.Current.CancellationToken;
 
-        await stream.WriteStringAsync("hello ∑".AsMemory(), encoding, LengthFormat.LittleEndian, buffer, cancellationToken);
+        await stream.WriteStringAsync(
+            "hello ∑".AsMemory(),
+            encoding,
+            LengthFormat.LittleEndian,
+            buffer,
+            cancellationToken);
         stream.Position = 0;
 
         var value = await stream.ReadStringAsync(encoding, LengthFormat.LittleEndian, buffer, cancellationToken);
@@ -54,7 +62,12 @@ public sealed class BinaryIOExtensionsTests
         var buffer = new byte[128];
         var cancellationToken = TestContext.Current.CancellationToken;
 
-        await pipe.Writer.WriteStringAsync("pipe data".AsMemory(), encoding, LengthFormat.Compressed, buffer, cancellationToken);
+        await pipe.Writer.WriteStringAsync(
+            "pipe data".AsMemory(),
+            encoding,
+            LengthFormat.Compressed,
+            buffer,
+            cancellationToken);
         await pipe.Writer.WriteIntegerAsync(42, buffer, cancellationToken: cancellationToken);
         await pipe.Writer.CompleteAsync();
 
@@ -99,11 +112,16 @@ public sealed class BinaryIOExtensionsTests
         using var stream = new MemoryStream([0x01]);
         var cancellationToken = TestContext.Current.CancellationToken;
         await Should.ThrowAsync<EndOfStreamException>(
-            async () => await stream.ReadIntegerAsync<int>(new byte[sizeof(int)], cancellationToken: cancellationToken));
+            async () => await stream.ReadIntegerAsync<int>(
+                new byte[sizeof(int)],
+                cancellationToken: cancellationToken));
     }
 
     [Fact]
-    [SuppressMessage("xUnit", "xUnit1051", Justification = "A pre-canceled token is required to exercise cancellation.")]
+    [SuppressMessage(
+        "xUnit",
+        "xUnit1051",
+        Justification = "A pre-canceled token is required to exercise cancellation.")]
     public async Task CanceledReadPreservesCancellation()
     {
         using var stream = new MemoryStream([0x01, 0x02, 0x03, 0x04]);
@@ -111,6 +129,8 @@ public sealed class BinaryIOExtensionsTests
         await cancellation.CancelAsync();
 
         await Should.ThrowAsync<OperationCanceledException>(
-            async () => await stream.ReadIntegerAsync<int>(new byte[sizeof(int)], cancellationToken: cancellation.Token));
+            async () => await stream.ReadIntegerAsync<int>(
+                new byte[sizeof(int)],
+                cancellationToken: cancellation.Token));
     }
 }
