@@ -90,7 +90,7 @@ public class RestRequester : IRestRequester
 
                     if (property.PropertyType == typeof(DateTimeOffset))
                     {
-                        propertyStringValue = ((DateTimeOffset)propertyValue).ToString("s");
+                        propertyStringValue = ((DateTimeOffset)propertyValue).ToString("s", CultureInfo.InvariantCulture);
                     }
                     else
                     {
