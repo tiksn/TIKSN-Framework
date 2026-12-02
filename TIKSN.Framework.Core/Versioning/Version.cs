@@ -655,7 +655,8 @@ public sealed class Version : IComparable<Version>, IEquatable<Version>, ICompar
         return $"{this.ToShortReleaseString()}-{string.Join('.', GetReleaseLabels(this))}";
     }
 
-    private static string GetMetadata(Version version) => version.ReleaseDate?.ToString("s") ?? string.Empty;
+    private static string GetMetadata(Version version) =>
+        version.ReleaseDate?.ToString("s", CultureInfo.InvariantCulture) ?? string.Empty;
 
     private static (Milestone milestone, int prereleaseNumber) GetMilestoneAndPrereleaseNumber(bool isPrerelease,
         string[] releaseLabels)

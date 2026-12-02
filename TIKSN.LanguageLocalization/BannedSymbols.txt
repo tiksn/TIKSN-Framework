@@ -1,0 +1,32 @@
+// Use an injected TimeProvider instead of reading the system clock directly.
+P:System.DateTime.Now;Use TimeProvider.GetLocalNow() for testable local time
+P:System.DateTime.UtcNow;Use TimeProvider.GetUtcNow() for testable UTC time
+P:System.DateTime.Today;Use TimeProvider.GetLocalNow() and explicitly derive the date
+P:System.DateTimeOffset.Now;Use TimeProvider.GetLocalNow() for testable local time
+P:System.DateTimeOffset.UtcNow;Use TimeProvider.GetUtcNow() for testable UTC time
+M:System.DateTime.Parse(System.String);Pass an explicit format provider when parsing
+M:System.DateTime.ToString;Pass an explicit format provider when formatting
+M:System.DateTime.ToString(System.String);Pass an explicit format provider when formatting
+M:System.DateTimeOffset.Parse(System.String);Pass an explicit format provider when parsing
+M:System.DateTimeOffset.ToString;Pass an explicit format provider when formatting
+M:System.DateTimeOffset.ToString(System.String);Pass an explicit format provider when formatting
+
+// Make string comparison and casing behavior explicit.
+M:System.String.ToLower;Use an explicit culture or ordinal comparison strategy
+M:System.String.ToUpper;Use an explicit culture or ordinal comparison strategy
+M:System.String.CompareTo(System.String);Use StringComparison or StringComparer
+M:System.String.StartsWith(System.String);Use the overload that takes StringComparison
+M:System.String.EndsWith(System.String);Use the overload that takes StringComparison
+M:System.String.IndexOf(System.String);Use the overload that takes StringComparison
+M:System.String.LastIndexOf(System.String);Use the overload that takes StringComparison
+
+// Avoid blocking asynchronous work and sleeping threads.
+M:System.Threading.Tasks.Task.Wait;Await the task instead of blocking
+P:System.Threading.Tasks.Task`1.Result;Await the task instead of blocking
+M:System.Threading.Thread.Sleep(System.Int32);Use an asynchronous delay instead
+M:System.Threading.Thread.Sleep(System.TimeSpan);Use an asynchronous delay instead
+
+// Avoid legacy serialization and networking APIs.
+T:System.Runtime.Serialization.Formatters.Binary.BinaryFormatter;Use a supported serializer
+T:System.Net.WebClient;Use HttpClient
+T:System.Net.WebRequest;Use HttpClient
