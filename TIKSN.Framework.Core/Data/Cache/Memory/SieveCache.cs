@@ -28,6 +28,8 @@ public sealed class SieveCache<TKey, TValue> : ISieveCache<TKey, TValue>, IAsync
         };
     }
 
+    public ValueTask DisposeAsync() => this.cache.DisposeAsync();
+
     public async ValueTask<Option<TValue>> FindOrCreateAsync(
         TKey key,
         Func<CancellationToken, ValueTask<Option<TValue>>> getFromSource,
@@ -49,13 +51,11 @@ public sealed class SieveCache<TKey, TValue> : ISieveCache<TKey, TValue>, IAsync
             var result = await getFromSource(cancellationToken).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
 
-            await result.IfSomeAsync(session.SetValue).ConfigureAwait(false);
+            _ = await result.IfSomeAsync(session.SetValue).ConfigureAwait(false);
 
             return result;
         }
     }
-
-    public ValueTask DisposeAsync() => this.cache.DisposeAsync();
 
     public bool TryGetValue(TKey key, [MaybeNullWhen(false)] out TValue value)
     {

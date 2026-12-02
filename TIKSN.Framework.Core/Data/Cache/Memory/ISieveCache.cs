@@ -7,10 +7,10 @@ public interface ISieveCache<TKey, TValue>
     where TKey : notnull
     where TValue : notnull
 {
-    ValueTask<Option<TValue>> FindOrCreateAsync(
+    public ValueTask<Option<TValue>> FindOrCreateAsync(
         TKey key,
         Func<CancellationToken, ValueTask<Option<TValue>>> getFromSource,
         CancellationToken cancellationToken);
 
-    bool TryGetValue(TKey key, [MaybeNullWhen(false)] out TValue value);
+    public bool TryGetValue(TKey key, [MaybeNullWhen(false)] out TValue value);
 }

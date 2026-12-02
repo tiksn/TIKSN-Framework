@@ -12,5 +12,6 @@ public sealed class RaftClusterReadinessProbe : IClusterReadinessProbe
         this.cluster = cluster;
     }
 
-    public Task WaitUntilReadyAsync(CancellationToken cancellationToken) => this.cluster.Readiness.WaitAsync(cancellationToken);
+    public Task WaitUntilReadyAsync(CancellationToken cancellationToken) =>
+        this.cluster.Readiness.WaitAsync(cancellationToken);
 }

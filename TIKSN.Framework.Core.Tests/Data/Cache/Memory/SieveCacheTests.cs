@@ -39,25 +39,25 @@ public sealed class SieveCacheTests
     }
 
     [Fact]
-    public async Task GivenMissingValue_WhenRequestedAgain_ThenSourceIsCalledAgain()
+    public async Task GivenCancellationDuringSourceLoad_WhenRequested_ThenValueIsNotCached()
     {
         await using var cache = CreateCache<string, int>();
-        var sourceCalls = 0;
+        var sourceStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
-        var first = await cache.FindOrCreateAsync("key", _ =>
+        using var linkedCancellationSource =
+            CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        var request = cache.FindOrCreateAsync("key", async cancellationToken =>
         {
-            sourceCalls++;
-            return ValueTask.FromResult(Option<int>.None);
-        }, TestContext.Current.CancellationToken);
-        var second = await cache.FindOrCreateAsync("key", _ =>
-        {
-            sourceCalls++;
-            return ValueTask.FromResult(Some(42));
-        }, TestContext.Current.CancellationToken);
+            _ = sourceStarted.TrySetResult();
+            await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
+            return Some(42);
+        }, linkedCancellationSource.Token).AsTask();
 
-        first.IsNone.ShouldBeTrue();
-        second.ShouldBe(Some(42));
-        sourceCalls.ShouldBe(2);
+        await sourceStarted.Task;
+        linkedCancellationSource.Cancel();
+
+        _ = await Should.ThrowAsync<OperationCanceledException>(() => request);
+        cache.TryGetValue("key", out _).ShouldBeFalse();
     }
 
     [Fact]
@@ -70,8 +70,8 @@ public sealed class SieveCacheTests
 
         ValueTask<Option<int>> GetValue(CancellationToken cancellationToken)
         {
-            Interlocked.Increment(ref sourceCalls);
-            sourceStarted.TrySetResult();
+            _ = Interlocked.Increment(ref sourceCalls);
+            _ = sourceStarted.TrySetResult();
             return new ValueTask<Option<int>>(LoadAsync(cancellationToken));
         }
 
@@ -86,11 +86,21 @@ public sealed class SieveCacheTests
             .ToArray();
 
         await sourceStarted.Task;
-        releaseSource.TrySetResult();
+        _ = releaseSource.TrySetResult();
         var results = await Task.WhenAll(tasks);
 
         results.ShouldAllBe(result => result == Some(42));
         sourceCalls.ShouldBe(1);
+    }
+
+    [Fact]
+    public void GivenFrameworkServices_WhenSieveCacheIsNotAdded_ThenSieveCacheIsNotRegistered()
+    {
+        var services = new ServiceCollection();
+        _ = services.AddFrameworkCore();
+        using var provider = services.BuildServiceProvider();
+
+        provider.GetService<ISieveCache<string, int>>().ShouldBeNull();
     }
 
     [Fact]
@@ -113,35 +123,48 @@ public sealed class SieveCacheTests
     }
 
     [Fact]
-    public async Task GivenCancellationDuringSourceLoad_WhenRequested_ThenValueIsNotCached()
+    public async Task GivenMissingValue_WhenRequestedAgain_ThenSourceIsCalledAgain()
     {
         await using var cache = CreateCache<string, int>();
-        var sourceStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var sourceCalls = 0;
 
-        using var linkedCancellationSource =
-            CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
-        var request = cache.FindOrCreateAsync("key", async cancellationToken =>
+        var first = await cache.FindOrCreateAsync("key", _ =>
         {
-            sourceStarted.TrySetResult();
-            await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
-            return Some(42);
-        }, linkedCancellationSource.Token).AsTask();
+            sourceCalls++;
+            return ValueTask.FromResult(Option<int>.None);
+        }, TestContext.Current.CancellationToken);
+        var second = await cache.FindOrCreateAsync("key", _ =>
+        {
+            sourceCalls++;
+            return ValueTask.FromResult(Some(42));
+        }, TestContext.Current.CancellationToken);
 
-        await sourceStarted.Task;
-        linkedCancellationSource.Cancel();
+        first.IsNone.ShouldBeTrue();
+        second.ShouldBe(Some(42));
+        sourceCalls.ShouldBe(2);
+    }
 
-        await Should.ThrowAsync<OperationCanceledException>(() => request);
-        cache.TryGetValue("key", out _).ShouldBeFalse();
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void GivenSieveCacheRegistrationWithNonPositiveCapacity_WhenResolved_ThenCapacityValidationFails(
+        int capacity)
+    {
+        var services = new ServiceCollection();
+        _ = services.AddSieveCache<string, int>(options => options.Capacity = capacity);
+        using var provider = services.BuildServiceProvider();
+
+        _ = Should.Throw<OptionsValidationException>(provider.GetRequiredService<ISieveCache<string, int>>);
     }
 
     [Fact]
-    public void GivenFrameworkServices_WhenSieveCacheIsNotAdded_ThenSieveCacheIsNotRegistered()
+    public void GivenSieveCacheRegistrationWithoutCapacity_WhenResolved_ThenCapacityValidationFails()
     {
         var services = new ServiceCollection();
-        _ = services.AddFrameworkCore();
+        _ = services.AddSieveCache<string, int>();
         using var provider = services.BuildServiceProvider();
 
-        provider.GetService<ISieveCache<string, int>>().ShouldBeNull();
+        _ = Should.Throw<OptionsValidationException>(provider.GetRequiredService<ISieveCache<string, int>>);
     }
 
     [Fact]
@@ -162,31 +185,6 @@ public sealed class SieveCacheTests
         cache.TryGetValue("first", out _).ShouldBeFalse();
         cache.TryGetValue("key-7", out var value).ShouldBeTrue();
         value.ShouldBe(7);
-    }
-
-    [Fact]
-    public void GivenSieveCacheRegistrationWithoutCapacity_WhenResolved_ThenCapacityValidationFails()
-    {
-        var services = new ServiceCollection();
-        _ = services.AddSieveCache<string, int>();
-        using var provider = services.BuildServiceProvider();
-
-        Should.Throw<OptionsValidationException>(
-            () => provider.GetRequiredService<ISieveCache<string, int>>());
-    }
-
-    [Theory]
-    [InlineData(0)]
-    [InlineData(-1)]
-    public void GivenSieveCacheRegistrationWithNonPositiveCapacity_WhenResolved_ThenCapacityValidationFails(
-        int capacity)
-    {
-        var services = new ServiceCollection();
-        _ = services.AddSieveCache<string, int>(options => options.Capacity = capacity);
-        using var provider = services.BuildServiceProvider();
-
-        Should.Throw<OptionsValidationException>(
-            () => provider.GetRequiredService<ISieveCache<string, int>>());
     }
 
     private static SieveCache<TKey, TValue> CreateCache<TKey, TValue>(
