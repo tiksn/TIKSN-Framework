@@ -16,7 +16,8 @@
       TIKSN Framework is a .NET 11 application framework and utility library for building modular
       services, command-line tools, data-driven applications, and .NET MAUI apps. It includes
       dependency injection helpers, Autofac modules, repository, query repository, file repository,
-      stream repository, pagination, unit-of-work abstractions, Entity Framework Core, Azure Table
+      stream repository, typed stream and pipeline I/O, pagination, unit-of-work abstractions, Entity
+      Framework Core, Azure Table
       Storage, Azure Blob Storage, MongoDB, LiteDB, and RavenDB adapters, memory, distributed, and
       hybrid repository cache decorators, finance and money types, pricing models, currency
       conversion, central-bank foreign exchange providers, globalization, language and region
@@ -32,7 +33,8 @@
     <language />
     <tags>
       dotnet dotnet11 framework modularity dependency-injection autofac maui android ios maccatalyst
-      windows repository query-repository file-repository stream-repository unit-of-work pagination
+      windows repository query-repository file-repository stream-repository typed-io dotnext-io
+      unit-of-work pagination
       entity-framework-core azure-table azure-blob azure-storage mongodb litedb ravendb caching
       hybrid-cache distributed-cache finance money currency pricing foreign-exchange central-bank
       globalization localization language-localization region-localization serialization json xml

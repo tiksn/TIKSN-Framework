@@ -24,6 +24,7 @@
     <PackageReference Include="Azure.Storage.Blobs" />
     <PackageReference Include="BouncyCastle.Cryptography" />
     <PackageReference Include="DocumentFormat.OpenXml" />
+    <PackageReference Include="DotNext.IO" />
     <PackageReference Include="DotNext.Metaprogramming" />
     <PackageReference Include="DotNext.Threading" />
     <PackageReference Include="Google.Protobuf" />
