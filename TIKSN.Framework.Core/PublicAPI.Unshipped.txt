@@ -6,6 +6,24 @@ TIKSN.Net.Cluster.IClusterReadinessProbe.WaitUntilReadyAsync(System.Threading.Ca
 TIKSN.Net.Cluster.RaftClusterReadinessProbe
 TIKSN.Net.Cluster.RaftClusterReadinessProbe.RaftClusterReadinessProbe(DotNext.Net.Cluster.Consensus.Raft.IRaftCluster! cluster) -> void
 TIKSN.Net.Cluster.RaftClusterReadinessProbe.WaitUntilReadyAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+static TIKSN.DependencyInjection.MaintenanceServiceCollectionExtensions.AddFrameworkMaintenanceCommand(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! name, System.Action<DotNext.Maintenance.CommandLine.ApplicationMaintenanceCommand!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static TIKSN.DependencyInjection.MaintenanceServiceCollectionExtensions.AddFrameworkMaintenanceServices(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<TIKSN.Maintenance.FrameworkMaintenanceOptions!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static TIKSN.DependencyInjection.MaintenanceServiceCollectionExtensions.AddFrameworkMaintenanceServices<TStatusProvider>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<TIKSN.Maintenance.FrameworkMaintenanceOptions!>! configure) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static TIKSN.DependencyInjection.MaintenanceServiceCollectionExtensions.AddFrameworkMaintenanceStatusProbe<TProbe>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+TIKSN.DependencyInjection.MaintenanceServiceCollectionExtensions
+TIKSN.Maintenance.CompositeApplicationStatusProvider
+TIKSN.Maintenance.CompositeApplicationStatusProvider.CompositeApplicationStatusProvider(System.Collections.Generic.IEnumerable<TIKSN.Maintenance.IApplicationStatusProbe!>! probes) -> void
+TIKSN.Maintenance.CompositeApplicationStatusProvider.LivenessProbeAsync(System.Threading.CancellationToken token) -> System.Threading.Tasks.Task<bool>!
+TIKSN.Maintenance.CompositeApplicationStatusProvider.ReadinessProbeAsync(System.Threading.CancellationToken token) -> System.Threading.Tasks.Task<bool>!
+TIKSN.Maintenance.CompositeApplicationStatusProvider.StartupProbeAsync(System.Threading.CancellationToken token) -> System.Threading.Tasks.Task<bool>!
+TIKSN.Maintenance.FrameworkMaintenanceOptions
+TIKSN.Maintenance.FrameworkMaintenanceOptions.FrameworkMaintenanceOptions() -> void
+TIKSN.Maintenance.FrameworkMaintenanceOptions.UnixDomainSocketPath.get -> string!
+TIKSN.Maintenance.FrameworkMaintenanceOptions.UnixDomainSocketPath.set -> void
+TIKSN.Maintenance.IApplicationStatusProbe
+TIKSN.Maintenance.IApplicationStatusProbe.LivenessProbeAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+TIKSN.Maintenance.IApplicationStatusProbe.ReadinessProbeAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
+TIKSN.Maintenance.IApplicationStatusProbe.StartupProbeAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<bool>!
 abstract TIKSN.FeatureManagement.LicenseEntitlementsFeatureProviderBase<TEntitlements>.ResolveLicenseAsync(OpenFeature.Model.EvaluationContext? context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<LanguageExt.Option<TIKSN.Licensing.License<TEntitlements>!>>!
 const TIKSN.FeatureManagement.ConfigurationFeatureProviderOptions.DefaultSectionName = "FeatureFlags" -> string!
 TIKSN.FeatureManagement.ConfigurationFeatureProviderOptions.EnableVariantSchema.get -> bool
