@@ -9,18 +9,9 @@ internal sealed class TestApplicationStatusProbe(
     bool liveness = true,
     bool startup = true) : IApplicationStatusProbe
 {
-    public Task<bool> ReadinessProbeAsync(CancellationToken cancellationToken)
-    {
-        return Task.FromResult(readiness);
-    }
+    public Task<bool> LivenessProbeAsync(CancellationToken cancellationToken) => Task.FromResult(liveness);
 
-    public Task<bool> LivenessProbeAsync(CancellationToken cancellationToken)
-    {
-        return Task.FromResult(liveness);
-    }
+    public Task<bool> ReadinessProbeAsync(CancellationToken cancellationToken) => Task.FromResult(readiness);
 
-    public Task<bool> StartupProbeAsync(CancellationToken cancellationToken)
-    {
-        return Task.FromResult(startup);
-    }
+    public Task<bool> StartupProbeAsync(CancellationToken cancellationToken) => Task.FromResult(startup);
 }

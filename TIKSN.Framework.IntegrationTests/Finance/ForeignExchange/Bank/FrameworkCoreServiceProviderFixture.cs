@@ -21,6 +21,7 @@ public sealed class FrameworkCoreServiceProviderFixture : IDisposable
         var services = new ServiceCollection();
         _ = services.AddFrameworkCore();
         _ = AddReserveBankOfNewZealandBrowserClient(services);
+        _ = AddBankOfCanadaBrowserClient(services);
         this.serviceProvider = services.BuildServiceProvider();
     }
 
@@ -30,17 +31,28 @@ public sealed class FrameworkCoreServiceProviderFixture : IDisposable
         where T : notnull
         => this.serviceProvider.GetRequiredService<T>();
 
-    internal static IServiceCollection AddReserveBankOfNewZealandBrowserClient(IServiceCollection services)
+    internal static IServiceCollection AddBankOfCanadaBrowserClient(IServiceCollection services)
     {
-        var builder =
-            services.AddHttpClient<IReserveBankOfNewZealand, ReserveBankOfNewZealand>(ConfigureBrowserHttpClient);
+        var builder = services.AddHttpClient<IBankOfCanada, BankOfCanada>(static httpClient =>
+            ConfigureBrowserHttpClient(httpClient, referrer: null));
         _ = builder.ConfigurePrimaryHttpMessageHandler(static () =>
             new ChameleonHttpMessageHandler(BuiltInProfiles.Chromium152Windows));
 
         return services;
     }
 
-    private static void ConfigureBrowserHttpClient(HttpClient httpClient)
+    internal static IServiceCollection AddReserveBankOfNewZealandBrowserClient(IServiceCollection services)
+    {
+        var builder = services.AddHttpClient<IReserveBankOfNewZealand, ReserveBankOfNewZealand>(static httpClient =>
+            ConfigureBrowserHttpClient(httpClient, new Uri(
+                "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/exchange-rates-and-the-trade-weighted-index")));
+        _ = builder.ConfigurePrimaryHttpMessageHandler(static () =>
+            new ChameleonHttpMessageHandler(BuiltInProfiles.Chromium152Windows));
+
+        return services;
+    }
+
+    private static void ConfigureBrowserHttpClient(HttpClient httpClient, Uri? referrer)
     {
         httpClient.DefaultRequestHeaders.UserAgent.ParseAdd(
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
@@ -78,7 +90,6 @@ public sealed class FrameworkCoreServiceProviderFixture : IDisposable
         httpClient.DefaultRequestHeaders.Add("Sec-Fetch-Site", "same-origin");
         httpClient.DefaultRequestHeaders.Add("Sec-Fetch-User", "?1");
         httpClient.DefaultRequestHeaders.Add("Upgrade-Insecure-Requests", "1");
-        httpClient.DefaultRequestHeaders.Referrer = new Uri(
-            "https://www.rbnz.govt.nz/statistics/series/exchange-and-interest-rates/exchange-rates-and-the-trade-weighted-index");
+        httpClient.DefaultRequestHeaders.Referrer = referrer;
     }
 }

@@ -2,9 +2,9 @@ namespace TIKSN.Maintenance;
 
 public interface IApplicationStatusProbe
 {
-    Task<bool> ReadinessProbeAsync(CancellationToken cancellationToken);
+    public Task<bool> ReadinessProbeAsync(CancellationToken cancellationToken);
 
-    Task<bool> LivenessProbeAsync(CancellationToken cancellationToken);
+    public Task<bool> LivenessProbeAsync(CancellationToken cancellationToken);
 
-    Task<bool> StartupProbeAsync(CancellationToken cancellationToken);
+    public Task<bool> StartupProbeAsync(CancellationToken cancellationToken);
 }

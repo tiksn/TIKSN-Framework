@@ -1,6 +1,4 @@
 using System;
-using System.Threading;
-using System.Threading.Tasks;
 using DotNext.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -14,15 +12,15 @@ namespace TIKSN.Tests.Maintenance;
 public sealed class MaintenanceServiceCollectionExtensionsTests
 {
     [Fact]
-    public void AddFrameworkMaintenanceServicesRegistersDotNextProviderAndValidatesPath()
+    public void AddFrameworkMaintenanceServicesRegistersStatusProviderAndValidatesPath()
     {
         var services = new ServiceCollection();
 
-        services.AddFrameworkMaintenanceServices<TestStatusProvider>(options =>
+        _ = services.AddFrameworkMaintenanceServices<TestStatusProvider>(options =>
             options.UnixDomainSocketPath = "maintenance.sock");
 
         using var provider = services.BuildServiceProvider();
-        provider.GetRequiredService<IApplicationStatusProvider>().ShouldBeOfType<TestStatusProvider>();
+        _ = provider.GetRequiredService<IApplicationStatusProvider>().ShouldBeOfType<TestStatusProvider>();
         provider.GetRequiredService<IOptions<FrameworkMaintenanceOptions>>()
             .Value.UnixDomainSocketPath.ShouldBe("maintenance.sock");
     }
@@ -32,7 +30,7 @@ public sealed class MaintenanceServiceCollectionExtensionsTests
     {
         var services = new ServiceCollection();
 
-        Should.Throw<OptionsValidationException>(() =>
+        _ = Should.Throw<OptionsValidationException>(() =>
             services.AddFrameworkMaintenanceServices<TestStatusProvider>(_ => { }));
     }
 
@@ -40,12 +38,12 @@ public sealed class MaintenanceServiceCollectionExtensionsTests
     public void CompositeMaintenanceServicesAggregateRegisteredProbes()
     {
         var services = new ServiceCollection();
-        services.AddFrameworkMaintenanceStatusProbe<TestApplicationStatusProbe>();
-        services.AddFrameworkMaintenanceServices(options =>
+        _ = services.AddFrameworkMaintenanceStatusProbe<TestApplicationStatusProbe>();
+        _ = services.AddFrameworkMaintenanceServices(options =>
             options.UnixDomainSocketPath = "maintenance.sock");
 
         using var provider = services.BuildServiceProvider();
-        provider.GetRequiredService<IApplicationStatusProvider>()
+        _ = provider.GetRequiredService<IApplicationStatusProvider>()
             .ShouldBeOfType<CompositeApplicationStatusProvider>();
     }
 
@@ -53,12 +51,10 @@ public sealed class MaintenanceServiceCollectionExtensionsTests
     public void CompositeMaintenanceServicesRejectEmptyProbeSetWhenResolved()
     {
         var services = new ServiceCollection();
-        services.AddFrameworkMaintenanceServices(options =>
+        _ = services.AddFrameworkMaintenanceServices(options =>
             options.UnixDomainSocketPath = "maintenance.sock");
 
         using var provider = services.BuildServiceProvider();
-        Should.Throw<ArgumentException>(() =>
-            provider.GetRequiredService<IApplicationStatusProvider>());
+        _ = Should.Throw<ArgumentException>(provider.GetRequiredService<IApplicationStatusProvider>);
     }
-
 }

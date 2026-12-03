@@ -4,6 +4,13 @@ namespace TIKSN.Maintenance;
 
 internal static class FrameworkMaintenanceOptionsValidator
 {
+    internal static bool IsValid(FrameworkMaintenanceOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        return !string.IsNullOrWhiteSpace(options.UnixDomainSocketPath)
+            && !options.UnixDomainSocketPath.Contains('\0', StringComparison.Ordinal);
+    }
+
     internal static void Validate(FrameworkMaintenanceOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
@@ -15,12 +22,5 @@ internal static class FrameworkMaintenanceOptionsValidator
                 typeof(FrameworkMaintenanceOptions),
                 ["The Unix domain socket path must be specified and cannot contain a null character."]);
         }
-    }
-
-    internal static bool IsValid(FrameworkMaintenanceOptions options)
-    {
-        ArgumentNullException.ThrowIfNull(options);
-        return !string.IsNullOrWhiteSpace(options.UnixDomainSocketPath)
-            && !options.UnixDomainSocketPath.Contains('\0', StringComparison.Ordinal);
     }
 }
