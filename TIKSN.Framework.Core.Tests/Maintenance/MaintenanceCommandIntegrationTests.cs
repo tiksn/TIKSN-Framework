@@ -1,14 +1,17 @@
 using System;
+using System.Globalization;
 using System.IO;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using DotNext.Maintenance.CommandLine;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Localization;
+using NSubstitute;
 using Shouldly;
 using TIKSN.DependencyInjection;
+using TIKSN.Localization;
 using Xunit;
 
 namespace TIKSN.Tests.Maintenance;
@@ -18,21 +21,26 @@ public sealed class MaintenanceCommandIntegrationTests
     [Fact]
     public async Task RegisteredCommandCanBeInvokedThroughMaintenanceSocket()
     {
-        var socketPath = Path.Combine(Path.GetTempPath(), $"tiksn-ami-{Guid.NewGuid():N}.sock");
+        var socketPath = Path.Combine(Path.GetTempPath(), $"tiksn-shell-{Guid.NewGuid():N}.sock");
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
-        var commandExecuted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var stringLocalizer = Substitute.For<IStringLocalizer>();
+        stringLocalizer[Arg.Any<string>()]
+            .Returns(callInfo =>
+            {
+                var key = callInfo.Arg<string>();
+                var value = key == LocalizationKeys.Key785393579.ToString(CultureInfo.InvariantCulture)
+                    ? "exit"
+                    : key;
+                return new LocalizedString(key, value, resourceNotFound: false);
+            });
 
         using var host = new HostBuilder()
             .ConfigureServices(services =>
             {
                 services.AddFrameworkMaintenanceServices<TestStatusProvider>(options =>
-                    options.UnixDomainSocketPath = socketPath);
-                services.AddFrameworkMaintenanceCommand("integration", command =>
-                    command.SetAction(async (session, _, cancellationToken) =>
-                    {
-                        await session.ResponseWriter.WriteAsync("command executed", cancellationToken);
-                        commandExecuted.SetResult();
-                    }));
+                    options.UnixDomainSocketPath = socketPath,
+                    typeof(MaintenanceShellIntegrationCommand).Assembly);
+                services.AddSingleton(stringLocalizer);
             })
             .Build();
 
@@ -40,19 +48,37 @@ public sealed class MaintenanceCommandIntegrationTests
         {
             await host.StartAsync(timeout.Token);
 
-            using var client = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
-            await client.ConnectAsync(new UnixDomainSocketEndPoint(socketPath), timeout.Token);
-            await client.SendAsync(
-                Encoding.UTF8.GetBytes("integration"),
-                SocketFlags.None,
-                timeout.Token);
-            client.Shutdown(SocketShutdown.Send);
+            var endpoint = new UnixDomainSocketEndPoint(socketPath);
+            Socket? client = null;
+            for (var attempt = 0; ; attempt++)
+            {
+                var candidate = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
+                try
+                {
+                    await candidate.ConnectAsync(endpoint, timeout.Token);
+                    client = candidate;
+                    break;
+                }
+                catch (SocketException)
+                {
+                    candidate.Dispose();
+                    if (attempt >= 20)
+                    {
+                        throw;
+                    }
 
-            var responseBuffer = new byte[128];
-            var responseLength = await client.ReceiveAsync(responseBuffer, SocketFlags.None, timeout.Token);
+                    await Task.Delay(TimeSpan.FromMilliseconds(25), timeout.Token);
+                }
+            }
 
-            Encoding.UTF8.GetString(responseBuffer, 0, responseLength).ShouldContain("command executed");
-            await commandExecuted.Task.WaitAsync(timeout.Token);
+            using var connectedClient = client ?? throw new InvalidOperationException("Socket connection failed.");
+            using var stream = new NetworkStream(connectedClient, ownsSocket: false);
+            await stream.WriteAsync(Encoding.UTF8.GetBytes("integration\nAda\nexit\n"), timeout.Token);
+            using var reader = new StreamReader(stream, Encoding.UTF8, leaveOpen: true);
+            var response = await reader.ReadToEndAsync(timeout.Token);
+
+            response.ShouldContain("name: ");
+            response.ShouldContain("command executed: Ada");
         }
         finally
         {

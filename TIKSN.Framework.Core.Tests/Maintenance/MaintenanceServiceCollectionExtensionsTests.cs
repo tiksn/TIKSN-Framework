@@ -14,7 +14,7 @@ namespace TIKSN.Tests.Maintenance;
 public sealed class MaintenanceServiceCollectionExtensionsTests
 {
     [Fact]
-    public void AddFrameworkMaintenanceServicesRegistersDotNextProviderAndValidatesPath()
+    public void AddFrameworkMaintenanceServicesRegistersStatusProviderAndValidatesPath()
     {
         var services = new ServiceCollection();
 

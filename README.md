@@ -54,7 +54,7 @@ The repository uses the .NET SDK pinned in `global.json` (`11.0.100`, rolling fo
 
 ## Maintenance Services
 
-`TIKSN.Framework.Core` integrates DotNext Application Maintenance Interface (AMI) hosting with Unix-domain-socket commands and Kubernetes-style status probes.
+`TIKSN.Framework.Core` runs the TIKSN shell command engine over a Unix-domain socket. Each connection is one interactive session: send UTF-8 command and prompt-answer lines, and read prompts and output from the same socket. Only one client is served at a time.
 
 ```csharp
 using TIKSN.DependencyInjection;
@@ -64,18 +64,10 @@ services.AddFrameworkMaintenanceStatusProbe<MyReadinessProbe>();
 services.AddFrameworkMaintenanceServices(options =>
 {
     options.UnixDomainSocketPath = "/var/run/tiksn-maintenance.sock";
-});
-
-services.AddFrameworkMaintenanceCommand("diagnostics", command =>
-{
-    command.SetAction(async (session, _, cancellationToken) =>
-    {
-        await session.ResponseWriter.WriteAsync("diagnostics ok", cancellationToken);
-    });
-});
+}, typeof(DiagnosticsCommand).Assembly);
 ```
 
-Use `IApplicationStatusProbe` implementations for readiness, liveness, and startup checks. `CompositeApplicationStatusProvider` aggregates registered probes, and all probes must return `true` for the aggregate probe result to succeed. `AddFrameworkMaintenanceServices<TStatusProvider>` is available when an application provides a custom DotNext `IApplicationStatusProvider`.
+Pass command assemblies to `AddFrameworkMaintenanceServices`; the shell engine discovers `IShellCommand` implementations in each assembly. Each command's `ShellCommand` name key must be available through the application's `IStringLocalizer`. Use `IApplicationStatusProbe` implementations for readiness, liveness, and startup checks. `CompositeApplicationStatusProvider` aggregates registered probes, and all probes must return `true` for the aggregate probe result to succeed. `AddFrameworkMaintenanceServices<TStatusProvider>` is available when an application provides a custom DotNext `IApplicationStatusProvider`.
 
 ## Repository Layout
 
