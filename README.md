@@ -67,7 +67,15 @@ services.AddFrameworkMaintenanceServices(options =>
 }, typeof(DiagnosticsCommand).Assembly);
 ```
 
-Pass command assemblies to `AddFrameworkMaintenanceServices`; the shell engine discovers `IShellCommand` implementations in each assembly. Each command's `ShellCommand` name key must be available through the application's `IStringLocalizer`. Use `IApplicationStatusProbe` implementations for readiness, liveness, and startup checks. `CompositeApplicationStatusProvider` aggregates registered probes, and all probes must return `true` for the aggregate probe result to succeed. `AddFrameworkMaintenanceServices<TStatusProvider>` is available when an application provides a custom DotNext `IApplicationStatusProvider`.
+Pass command assemblies to `AddFrameworkMaintenanceServices`; the shell engine discovers
+`IShellCommand` implementations in each assembly. Each command's `ShellCommand` name key
+must be available through the application's `IStringLocalizer`.
+
+Use `IApplicationStatusProbe` implementations for readiness, liveness, and startup checks.
+`CompositeApplicationStatusProvider` aggregates registered probes, and all probes must
+return `true` for the aggregate probe result to succeed.
+`AddFrameworkMaintenanceServices<TStatusProvider>` is available when an application
+provides a custom DotNext `IApplicationStatusProvider`.
 
 ## Repository Layout
 
