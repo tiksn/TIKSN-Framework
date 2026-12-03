@@ -10,7 +10,8 @@ namespace TIKSN.Tests.Maintenance;
 public sealed class CompositeApplicationStatusProviderTests
 {
     [Fact]
-    public void CompositeProviderRejectsEmptyProbeSet() => Should.Throw<ArgumentException>(() => new CompositeApplicationStatusProvider([]));
+    public void CompositeProviderRejectsEmptyProbeSet() =>
+        Should.Throw<ArgumentException>(() => new CompositeApplicationStatusProvider([]));
 
     [Fact]
     public async Task ProbeAggregationFailsWhenAnyContributorFails()

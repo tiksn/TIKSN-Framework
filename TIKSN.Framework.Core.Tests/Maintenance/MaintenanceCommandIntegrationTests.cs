@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 using System.IO;
 using System.Net.Sockets;
 using System.Text;
@@ -11,7 +10,6 @@ using Microsoft.Extensions.Localization;
 using NSubstitute;
 using Shouldly;
 using TIKSN.DependencyInjection;
-using TIKSN.Localization;
 using Xunit;
 
 namespace TIKSN.Tests.Maintenance;
@@ -28,7 +26,7 @@ public sealed class MaintenanceCommandIntegrationTests
             .Returns(callInfo =>
             {
                 var key = callInfo.Arg<string>();
-                var value = key == LocalizationKeys.Key785393579.ToString(CultureInfo.InvariantCulture)
+                var value = key == "785393579"
                     ? "exit"
                     : key;
                 return new LocalizedString(key, value, resourceNotFound: false);

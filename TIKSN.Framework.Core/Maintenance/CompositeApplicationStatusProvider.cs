@@ -17,14 +17,14 @@ public sealed class CompositeApplicationStatusProvider : IApplicationStatusProvi
         }
     }
 
-    public Task<bool> LivenessProbeAsync(CancellationToken token) => this.AggregateAsync(static (probe, token) =>
-                                                                              probe.LivenessProbeAsync(token), token);
+    public Task<bool> LivenessProbeAsync(CancellationToken token) =>
+        this.AggregateAsync(static (probe, token) => probe.LivenessProbeAsync(token), token);
 
-    public Task<bool> ReadinessProbeAsync(CancellationToken token) => this.AggregateAsync(static (probe, token) =>
-                                                                               probe.ReadinessProbeAsync(token), token);
+    public Task<bool> ReadinessProbeAsync(CancellationToken token) =>
+        this.AggregateAsync(static (probe, token) => probe.ReadinessProbeAsync(token), token);
 
-    public Task<bool> StartupProbeAsync(CancellationToken token) => this.AggregateAsync(static (probe, token) =>
-                                                                             probe.StartupProbeAsync(token), token);
+    public Task<bool> StartupProbeAsync(CancellationToken token) =>
+        this.AggregateAsync(static (probe, token) => probe.StartupProbeAsync(token), token);
 
     private async Task<bool> AggregateAsync(
         Func<IApplicationStatusProbe, CancellationToken, Task<bool>> probe,
