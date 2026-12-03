@@ -26,6 +26,7 @@
     <PackageReference Include="DocumentFormat.OpenXml" />
     <PackageReference Include="DotNext.IO" />
     <PackageReference Include="DotNext.Metaprogramming" />
+    <PackageReference Include="DotNext.Net.Cluster" />
     <PackageReference Include="DotNext.Threading" />
     <PackageReference Include="Google.Protobuf" />
     <PackageReference Include="Grpc.Tools">

@@ -1,0 +1,17 @@
+using DotNext.Net.Cluster.Consensus.Raft;
+
+namespace TIKSN.Net.Cluster;
+
+public sealed class RaftClusterReadinessProbe : IClusterReadinessProbe
+{
+    private readonly IRaftCluster cluster;
+
+    public RaftClusterReadinessProbe(IRaftCluster cluster)
+    {
+        ArgumentNullException.ThrowIfNull(cluster);
+        this.cluster = cluster;
+    }
+
+    public Task WaitUntilReadyAsync(CancellationToken cancellationToken) =>
+        this.cluster.Readiness.WaitAsync(cancellationToken);
+}

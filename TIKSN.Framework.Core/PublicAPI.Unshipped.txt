@@ -1,4 +1,11 @@
 #nullable enable
+static TIKSN.DependencyInjection.ClusterServiceCollectionExtensions.AddFrameworkCluster(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+TIKSN.DependencyInjection.ClusterServiceCollectionExtensions
+TIKSN.Net.Cluster.IClusterReadinessProbe
+TIKSN.Net.Cluster.IClusterReadinessProbe.WaitUntilReadyAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+TIKSN.Net.Cluster.RaftClusterReadinessProbe
+TIKSN.Net.Cluster.RaftClusterReadinessProbe.RaftClusterReadinessProbe(DotNext.Net.Cluster.Consensus.Raft.IRaftCluster! cluster) -> void
+TIKSN.Net.Cluster.RaftClusterReadinessProbe.WaitUntilReadyAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 abstract TIKSN.FeatureManagement.LicenseEntitlementsFeatureProviderBase<TEntitlements>.ResolveLicenseAsync(OpenFeature.Model.EvaluationContext? context, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<LanguageExt.Option<TIKSN.Licensing.License<TEntitlements>!>>!
 const TIKSN.FeatureManagement.ConfigurationFeatureProviderOptions.DefaultSectionName = "FeatureFlags" -> string!
 TIKSN.FeatureManagement.ConfigurationFeatureProviderOptions.EnableVariantSchema.get -> bool

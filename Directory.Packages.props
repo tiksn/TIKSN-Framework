@@ -13,6 +13,7 @@
     <PackageVersion Include="DotNext" Version="6.13.0" />
     <PackageVersion Include="DotNext.IO" Version="6.13.0" />
     <PackageVersion Include="DotNext.Metaprogramming" Version="6.13.0" />
+    <PackageVersion Include="DotNext.Net.Cluster" Version="6.13.0" />
     <PackageVersion Include="DotNext.Threading" Version="6.13.0" />
     <PackageVersion Include="FluentValidation" Version="12.2.0" />
     <PackageVersion Include="Google.Protobuf" Version="3.36.2" />

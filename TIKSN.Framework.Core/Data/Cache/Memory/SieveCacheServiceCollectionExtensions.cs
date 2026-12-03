@@ -18,7 +18,7 @@ public static class SieveCacheServiceCollectionExtensions
 
         if (configureOptions is not null)
         {
-            options.Configure(configureOptions);
+            _ = options.Configure(configureOptions);
         }
 
         services.TryAddSingleton<ISieveCache<TKey, TValue>, SieveCache<TKey, TValue>>();

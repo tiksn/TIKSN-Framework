@@ -21,6 +21,8 @@ The package includes:
 - `TIKSN.Framework.Maui` for Android, iOS, Mac Catalyst, and Windows MAUI targets.
 - `TIKSN.LanguageLocalization` and `TIKSN.RegionLocalization` satellite resources.
 
+`TIKSN.Framework.Core` provides a Raft readiness adapter for `DotNext.Net.Cluster`. ASP.NET Core Raft and HyParView hosting adapters are not included.
+
 AI-assisted shell-command discovery is included in `TIKSN-Framework`. It uses
 `Microsoft.Extensions.AI`, but does not configure an AI provider or execute suggested commands.
 
