@@ -1,6 +1,4 @@
 using System;
-using System.Threading;
-using System.Threading.Tasks;
 using DotNext.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -57,8 +55,6 @@ public sealed class MaintenanceServiceCollectionExtensionsTests
             options.UnixDomainSocketPath = "maintenance.sock");
 
         using var provider = services.BuildServiceProvider();
-        Should.Throw<ArgumentException>(() =>
-            provider.GetRequiredService<IApplicationStatusProvider>());
+        Should.Throw<ArgumentException>(provider.GetRequiredService<IApplicationStatusProvider>);
     }
-
 }

@@ -2,7 +2,6 @@ using System.Reflection;
 using DotNext.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Options;
 using TIKSN.Maintenance;
 using TIKSN.Shell;
 
@@ -20,7 +19,7 @@ public static class MaintenanceServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(commandAssemblies);
 
         return services.AddFrameworkMaintenanceServicesCore(configure, commandAssemblies,
-            () => services.TryAddSingleton<IApplicationStatusProvider, CompositeApplicationStatusProvider>());
+            services.TryAddSingleton<IApplicationStatusProvider, CompositeApplicationStatusProvider>);
     }
 
     public static IServiceCollection AddFrameworkMaintenanceServices<TStatusProvider>(
@@ -34,7 +33,7 @@ public static class MaintenanceServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(commandAssemblies);
 
         return services.AddFrameworkMaintenanceServicesCore(configure, commandAssemblies,
-            () => services.TryAddSingleton<IApplicationStatusProvider, TStatusProvider>());
+            services.TryAddSingleton<IApplicationStatusProvider, TStatusProvider>);
     }
 
     public static IServiceCollection AddFrameworkMaintenanceStatusProbe<TProbe>(
@@ -74,9 +73,9 @@ public static class MaintenanceServiceCollectionExtensions
         services.TryAddSingleton<IShellCommandEngine, ShellCommandEngine>();
         services.TryAddScoped<IShellCommandContext, ShellCommandContext>();
         services.TryAddSingleton<MaintenanceSocketConsoleService>();
-        services.Replace(ServiceDescriptor.Singleton<IConsoleService>(
-            serviceProvider => serviceProvider.GetRequiredService<MaintenanceSocketConsoleService>()));
-        _ = services.AddHostedService<MaintenanceShellHost>(serviceProvider =>
+        _ = services.Replace(ServiceDescriptor.Singleton<IConsoleService>(serviceProvider =>
+            serviceProvider.GetRequiredService<MaintenanceSocketConsoleService>()));
+        _ = services.AddHostedService(serviceProvider =>
             ActivatorUtilities.CreateInstance<MaintenanceShellHost>(serviceProvider, (object)commandAssemblies));
 
         return services;

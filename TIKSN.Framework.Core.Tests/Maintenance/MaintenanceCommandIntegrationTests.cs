@@ -38,7 +38,7 @@ public sealed class MaintenanceCommandIntegrationTests
             .ConfigureServices(services =>
             {
                 services.AddFrameworkMaintenanceServices<TestStatusProvider>(options =>
-                    options.UnixDomainSocketPath = socketPath,
+                        options.UnixDomainSocketPath = socketPath,
                     typeof(MaintenanceShellIntegrationCommand).Assembly);
                 services.AddSingleton(stringLocalizer);
             })
@@ -89,5 +89,4 @@ public sealed class MaintenanceCommandIntegrationTests
             }
         }
     }
-
 }

@@ -8,9 +8,22 @@ namespace TIKSN.Maintenance;
 
 internal sealed class MaintenanceSocketConsoleService : IConsoleService, IDisposable
 {
-    private StreamReader? reader;
-    private Stream? connectionStream;
     private CancellationToken connectionCancellationToken;
+    private Stream? connectionStream;
+    private StreamReader? reader;
+
+    public void ClearConnection()
+    {
+        var activeReader = this.reader;
+        var activeStream = this.connectionStream;
+        this.reader = null;
+        this.connectionStream = null;
+        this.connectionCancellationToken = CancellationToken.None;
+        activeReader?.Dispose();
+        activeStream?.Dispose();
+    }
+
+    public void Dispose() => this.ClearConnection();
 
     public string ReadLine(string promptMessage, ConsoleColor promptForegroundColor)
     {
@@ -40,6 +53,20 @@ internal sealed class MaintenanceSocketConsoleService : IConsoleService, IDispos
         return this.connectionCancellationToken.Register(
             static state => ((CancellationTokenSource)state!).Cancel(),
             cancellationTokenSource);
+    }
+
+    public void SetConnection(Socket socket, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(socket);
+        if (this.connectionStream is not null)
+        {
+            throw new InvalidOperationException("A maintenance socket connection is already active.");
+        }
+
+        this.connectionStream = new NetworkStream(socket, ownsSocket: false);
+        this.reader = new StreamReader(this.connectionStream, Encoding.UTF8, detectEncodingFromByteOrderMarks: false,
+            bufferSize: 1024, leaveOpen: true);
+        this.connectionCancellationToken = cancellationToken;
     }
 
     public int UserPrompt(string message, params string[] options)
@@ -110,43 +137,11 @@ internal sealed class MaintenanceSocketConsoleService : IConsoleService, IDispos
         }
     }
 
-    public void SetConnection(Socket socket, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(socket);
-        if (this.connectionStream is not null)
-        {
-            throw new InvalidOperationException("A maintenance socket connection is already active.");
-        }
-
-        this.connectionStream = new NetworkStream(socket, ownsSocket: false);
-        this.reader = new StreamReader(this.connectionStream, Encoding.UTF8, detectEncodingFromByteOrderMarks: false,
-            bufferSize: 1024, leaveOpen: true);
-        this.connectionCancellationToken = cancellationToken;
-    }
-
-    public void ClearConnection()
-    {
-        var activeReader = this.reader;
-        var activeStream = this.connectionStream;
-        this.reader = null;
-        this.connectionStream = null;
-        this.connectionCancellationToken = CancellationToken.None;
-        activeReader?.Dispose();
-        activeStream?.Dispose();
-    }
-
-    public void Dispose() => this.ClearConnection();
-
-    private StreamReader GetReader() =>
-        this.reader ?? throw new InvalidOperationException("No maintenance socket connection is active.");
-
     private Stream GetConnectionStream() =>
         this.connectionStream ?? throw new InvalidOperationException("No maintenance socket connection is active.");
 
-    private void WritePrompt(string promptMessage)
-    {
-        this.Write($"{promptMessage}: ");
-    }
+    private StreamReader GetReader() =>
+        this.reader ?? throw new InvalidOperationException("No maintenance socket connection is active.");
 
     private void Write(string value)
     {
@@ -157,4 +152,6 @@ internal sealed class MaintenanceSocketConsoleService : IConsoleService, IDispos
     }
 
     private void WriteLine(string value) => this.Write($"{value}\n");
+
+    private void WritePrompt(string promptMessage) => this.Write($"{promptMessage}: ");
 }
