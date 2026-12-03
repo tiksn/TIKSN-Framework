@@ -49,6 +49,7 @@ public class ServiceProviderFixture : IDisposable, IAsyncLifetime
             {
                 _ = services.AddFrameworkCore();
                 _ = FrameworkCoreServiceProviderFixture.AddReserveBankOfNewZealandBrowserClient(services);
+                _ = FrameworkCoreServiceProviderFixture.AddBankOfCanadaBrowserClient(services);
                 _ = services.Configure<RavenUnitOfWorkFactoryOptions>(options =>
                 {
                     options.Urls = [this.ravenDbContainer.GetConnectionString(),];

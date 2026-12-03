@@ -22,7 +22,7 @@ public sealed class MaintenanceCommandIntegrationTests
         var socketPath = Path.Combine(Path.GetTempPath(), $"tiksn-shell-{Guid.NewGuid():N}.sock");
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
         var stringLocalizer = Substitute.For<IStringLocalizer>();
-        stringLocalizer[Arg.Any<string>()]
+        _ = stringLocalizer[Arg.Any<string>()]
             .Returns(callInfo =>
             {
                 var key = callInfo.Arg<string>();
@@ -35,10 +35,10 @@ public sealed class MaintenanceCommandIntegrationTests
         using var host = new HostBuilder()
             .ConfigureServices(services =>
             {
-                services.AddFrameworkMaintenanceServices<TestStatusProvider>(options =>
+                _ = services.AddFrameworkMaintenanceServices<TestStatusProvider>(options =>
                         options.UnixDomainSocketPath = socketPath,
                     typeof(MaintenanceShellIntegrationCommand).Assembly);
-                services.AddSingleton(stringLocalizer);
+                _ = services.AddSingleton(stringLocalizer);
             })
             .Build();
 
