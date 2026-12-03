@@ -25,6 +25,7 @@
     <PackageReference Include="BouncyCastle.Cryptography" />
     <PackageReference Include="DocumentFormat.OpenXml" />
     <PackageReference Include="DotNext.IO" />
+    <PackageReference Include="DotNext.MaintenanceServices" />
     <PackageReference Include="DotNext.Metaprogramming" />
     <PackageReference Include="DotNext.Net.Cluster" />
     <PackageReference Include="DotNext.Threading" />

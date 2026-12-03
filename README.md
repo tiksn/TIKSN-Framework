@@ -52,6 +52,31 @@ The repository uses the .NET SDK pinned in `global.json` (`11.0.100`, rolling fo
 - Application services: telemetry abstractions, configuration validation, settings, known folders, network connectivity, antimalware scanning abstractions, identity generation, mapping, numbering, versioning, time period types, web REST helpers, and sitemap models.
 - MAUI platform support: platform modules and service collection extensions, plus Windows registry configuration/settings and Windows antimalware scanner integration.
 
+## Maintenance Services
+
+`TIKSN.Framework.Core` integrates DotNext Application Maintenance Interface (AMI) hosting with Unix-domain-socket commands and Kubernetes-style status probes.
+
+```csharp
+using TIKSN.DependencyInjection;
+using TIKSN.Maintenance;
+
+services.AddFrameworkMaintenanceStatusProbe<MyReadinessProbe>();
+services.AddFrameworkMaintenanceServices(options =>
+{
+    options.UnixDomainSocketPath = "/var/run/tiksn-maintenance.sock";
+});
+
+services.AddFrameworkMaintenanceCommand("diagnostics", command =>
+{
+    command.SetAction(async (session, _, cancellationToken) =>
+    {
+        await session.ResponseWriter.WriteAsync("diagnostics ok", cancellationToken);
+    });
+});
+```
+
+Use `IApplicationStatusProbe` implementations for readiness, liveness, and startup checks. `CompositeApplicationStatusProvider` aggregates registered probes, and all probes must return `true` for the aggregate probe result to succeed. `AddFrameworkMaintenanceServices<TStatusProvider>` is available when an application provides a custom DotNext `IApplicationStatusProvider`.
+
 ## Repository Layout
 
 - `TIKSN.Framework.Core`: core framework library.
