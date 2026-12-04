@@ -17,13 +17,15 @@ public class ExchangeRateDataRepository : RavenRepository<ExchangeRateDataEntity
         DateTime dateFrom,
         DateTime dateTo,
         CancellationToken cancellationToken)
+#pragma warning disable RVN013 // Query result is not bounded by Take()
         => await this.SessionProvider.Session.Query<ExchangeRateDataEntity>(collectionName: this.CollectionName)
             .Where(item =>
                 item.BaseCurrencyCode == baseCurrencyCode &&
                 item.CounterCurrencyCode == counterCurrencyCode &&
                 item.ForeignExchangeID == foreignExchangeID &&
                 item.AsOn >= dateFrom && item.AsOn <= dateTo)
-            .ToArrayAsync(cancellationToken).ConfigureAwait(false);
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+#pragma warning restore RVN013 // Query result is not bounded by Take()
 
     public async Task<IReadOnlyList<ExchangeRateDataEntity>> SearchAsync(
         string baseCurrencyCode,
@@ -31,10 +33,12 @@ public class ExchangeRateDataRepository : RavenRepository<ExchangeRateDataEntity
         DateTime dateFrom,
         DateTime dateTo,
         CancellationToken cancellationToken)
+#pragma warning disable RVN013 // Query result is not bounded by Take()
         => await this.SessionProvider.Session.Query<ExchangeRateDataEntity>(collectionName: this.CollectionName)
             .Where(item =>
                 item.BaseCurrencyCode == baseCurrencyCode &&
                 item.CounterCurrencyCode == counterCurrencyCode &&
                 item.AsOn >= dateFrom && item.AsOn <= dateTo)
-            .ToArrayAsync(cancellationToken).ConfigureAwait(false);
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+#pragma warning restore RVN013 // Query result is not bounded by Take()
 }

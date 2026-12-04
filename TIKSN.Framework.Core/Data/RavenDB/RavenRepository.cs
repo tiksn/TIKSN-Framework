@@ -51,6 +51,7 @@ public class RavenRepository<TEntity, TIdentity> : IRavenRepository<TEntity, TId
         CancellationToken cancellationToken)
         => await this.SessionProvider.Session.Query<TEntity>(collectionName: this.CollectionName)
             .Where(entity => ids.Contains(entity.ID))
+            .Take(ids.Count())
             .ToListAsync(cancellationToken).ConfigureAwait(false);
 
     public Task<PageResult<TEntity>> PageAsync(
