@@ -14,11 +14,11 @@
     <PackageVersion Include="DotNext.IO" Version="6.15.0" />
     <PackageVersion Include="DotNext.MaintenanceServices" Version="1.15.0" />
     <PackageVersion Include="DotNext.Metaprogramming" Version="6.15.0" />
-    <PackageVersion Include="DotNext.Net.Cluster" Version="6.14.0" />
+    <PackageVersion Include="DotNext.Net.Cluster" Version="6.15.0" />
     <PackageVersion Include="DotNext.Threading" Version="6.15.0" />
     <PackageVersion Include="FluentValidation" Version="12.2.0" />
     <PackageVersion Include="Google.Protobuf" Version="3.36.2" />
-    <PackageVersion Include="Grpc.Tools" Version="2.85.0" />
+    <PackageVersion Include="Grpc.Tools" Version="2.86.0" />
     <PackageVersion Include="IdGen" Version="3.0.7" />
     <PackageVersion Include="LanguageExt.Core" Version="4.4.9" />
     <PackageVersion Include="LanguageExt.FSharp" Version="4.4.9" />
@@ -65,14 +65,14 @@
     <PackageVersion Include="OpenTelemetry.Exporter.InMemory" Version="1.21.0" />
     <PackageVersion Include="CommunityToolkit.Maui" Version="17.0.0" />
     <PackageVersion Include="Polly" Version="8.9.1" />
-    <PackageVersion Include="RavenDB.Client" Version="7.2.7" />
-    <PackageVersion Include="ReactiveUI" Version="28.0.0" />
-    <PackageVersion Include="ReactiveUI.Maui" Version="28.0.0" />
-    <PackageVersion Include="ReactiveUI.SourceGenerators" Version="7.1.0" />
-    <PackageVersion Include="ReactiveUI.Testing" Version="28.0.0" />
+    <PackageVersion Include="RavenDB.Client" Version="7.2.10" />
+    <PackageVersion Include="ReactiveUI" Version="28.1.0" />
+    <PackageVersion Include="ReactiveUI.Maui" Version="28.1.0" />
+    <PackageVersion Include="ReactiveUI.SourceGenerators" Version="7.2.0" />
+    <PackageVersion Include="ReactiveUI.Testing" Version="28.1.0" />
     <PackageVersion Include="Roslynator.Analyzers" Version="5.0.1" />
     <PackageVersion Include="Shouldly" Version="4.3.0" />
-    <PackageVersion Include="SonarAnalyzer.CSharp" Version="10.37.0.15768" />
+    <PackageVersion Include="SonarAnalyzer.CSharp" Version="10.38.0.16364" />
     <PackageVersion Include="Spectre.Console" Version="0.57.2" />
     <PackageVersion Include="Spectre.Console.Analyzer" Version="1.0.0" />
     <PackageVersion Include="Spectre.Console.Cli" Version="0.57.2" />
