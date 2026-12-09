@@ -266,75 +266,10 @@ static TIKSN.Finance.ForeignExchange.ExchangeRate.operator !=(TIKSN.Finance.Fore
 static TIKSN.Finance.ForeignExchange.ExchangeRate.operator ==(TIKSN.Finance.ForeignExchange.ExchangeRate? left, TIKSN.Finance.ForeignExchange.ExchangeRate? right) -> bool
 static TIKSN.Finance.Money.Add(TIKSN.Finance.Money! left, TIKSN.Finance.Money! right) -> TIKSN.Finance.Money!
 static TIKSN.Finance.Money.CompareTo(TIKSN.Finance.Money! first, TIKSN.Finance.Money! second) -> int
-static TIKSN.Finance.Money.Divide(TIKSN.Finance.Money! left, byte right) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.Divide(TIKSN.Finance.Money! left, decimal right) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.Divide(TIKSN.Finance.Money! left, int right) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.Divide(TIKSN.Finance.Money! left, long right) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.Divide(TIKSN.Finance.Money! left, sbyte right) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.Divide(TIKSN.Finance.Money! left, short right) -> TIKSN.Finance.Money!
 static TIKSN.Finance.Money.Divide(TIKSN.Finance.Money! left, TIKSN.Finance.Money! right) -> decimal
-static TIKSN.Finance.Money.Divide(TIKSN.Finance.Money! left, uint right) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.Divide(TIKSN.Finance.Money! left, ulong right) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.Divide(TIKSN.Finance.Money! left, ushort right) -> TIKSN.Finance.Money!
 static TIKSN.Finance.Money.Equals(TIKSN.Finance.Money? first, TIKSN.Finance.Money? second) -> bool
-static TIKSN.Finance.Money.Mod(TIKSN.Finance.Money! left, byte right) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.Mod(TIKSN.Finance.Money! left, decimal right) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.Mod(TIKSN.Finance.Money! left, int right) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.Mod(TIKSN.Finance.Money! left, long right) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.Mod(TIKSN.Finance.Money! left, short right) -> TIKSN.Finance.Money!
 static TIKSN.Finance.Money.Mod(TIKSN.Finance.Money! left, TIKSN.Finance.Money! right) -> decimal
-static TIKSN.Finance.Money.Mod(TIKSN.Finance.Money! left, uint right) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.Mod(TIKSN.Finance.Money! left, ulong right) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.Mod(TIKSN.Finance.Money! left, ushort right) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.Multiply(TIKSN.Finance.Money! left, byte right) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.Multiply(TIKSN.Finance.Money! left, decimal right) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.Multiply(TIKSN.Finance.Money! left, int right) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.Multiply(TIKSN.Finance.Money! left, long right) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.Multiply(TIKSN.Finance.Money! left, sbyte right) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.Multiply(TIKSN.Finance.Money! left, short right) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.Multiply(TIKSN.Finance.Money! left, uint right) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.Multiply(TIKSN.Finance.Money! left, ulong right) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.Multiply(TIKSN.Finance.Money! left, ushort right) -> TIKSN.Finance.Money!
 static TIKSN.Finance.Money.Negate(TIKSN.Finance.Money! money) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.operator -(TIKSN.Finance.Money! first, TIKSN.Finance.Money! second) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.operator -(TIKSN.Finance.Money! money) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.operator !=(TIKSN.Finance.Money! first, TIKSN.Finance.Money! second) -> bool
-static TIKSN.Finance.Money.operator *(TIKSN.Finance.Money! first, byte second) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.operator *(TIKSN.Finance.Money! first, decimal second) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.operator *(TIKSN.Finance.Money! first, int second) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.operator *(TIKSN.Finance.Money! first, long second) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.operator *(TIKSN.Finance.Money! first, sbyte second) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.operator *(TIKSN.Finance.Money! first, short second) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.operator *(TIKSN.Finance.Money! first, uint second) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.operator *(TIKSN.Finance.Money! first, ulong second) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.operator *(TIKSN.Finance.Money! first, ushort second) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.operator /(TIKSN.Finance.Money! dividend, byte divisor) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.operator /(TIKSN.Finance.Money! dividend, decimal divisor) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.operator /(TIKSN.Finance.Money! dividend, int divisor) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.operator /(TIKSN.Finance.Money! dividend, long divisor) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.operator /(TIKSN.Finance.Money! dividend, sbyte divisor) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.operator /(TIKSN.Finance.Money! dividend, short divisor) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.operator /(TIKSN.Finance.Money! dividend, TIKSN.Finance.Money! divisor) -> decimal
-static TIKSN.Finance.Money.operator /(TIKSN.Finance.Money! dividend, uint divisor) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.operator /(TIKSN.Finance.Money! dividend, ulong divisor) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.operator /(TIKSN.Finance.Money! dividend, ushort divisor) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.operator %(TIKSN.Finance.Money! dividend, byte divisor) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.operator %(TIKSN.Finance.Money! dividend, decimal divisor) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.operator %(TIKSN.Finance.Money! dividend, int divisor) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.operator %(TIKSN.Finance.Money! dividend, long divisor) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.operator %(TIKSN.Finance.Money! dividend, sbyte divisor) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.operator %(TIKSN.Finance.Money! dividend, short divisor) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.operator %(TIKSN.Finance.Money! dividend, TIKSN.Finance.Money! divisor) -> decimal
-static TIKSN.Finance.Money.operator %(TIKSN.Finance.Money! dividend, uint divisor) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.operator %(TIKSN.Finance.Money! dividend, ulong divisor) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.operator %(TIKSN.Finance.Money! dividend, ushort divisor) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.operator +(TIKSN.Finance.Money! first, TIKSN.Finance.Money! second) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.operator +(TIKSN.Finance.Money! money) -> TIKSN.Finance.Money!
-static TIKSN.Finance.Money.operator <(TIKSN.Finance.Money! first, TIKSN.Finance.Money! second) -> bool
-static TIKSN.Finance.Money.operator <=(TIKSN.Finance.Money! first, TIKSN.Finance.Money! second) -> bool
-static TIKSN.Finance.Money.operator ==(TIKSN.Finance.Money! first, TIKSN.Finance.Money! second) -> bool
-static TIKSN.Finance.Money.operator >(TIKSN.Finance.Money! first, TIKSN.Finance.Money! second) -> bool
-static TIKSN.Finance.Money.operator >=(TIKSN.Finance.Money! first, TIKSN.Finance.Money! second) -> bool
 static TIKSN.Finance.Money.Plus(TIKSN.Finance.Money! money) -> TIKSN.Finance.Money!
 static TIKSN.Finance.Money.Subtract(TIKSN.Finance.Money! left, TIKSN.Finance.Money! right) -> TIKSN.Finance.Money!
 static TIKSN.Finance.Pricing.DailyPricing<TDay>.operator !=(TIKSN.Finance.Pricing.DailyPricing<TDay>? first, TIKSN.Finance.Pricing.DailyPricing<TDay>? second) -> bool

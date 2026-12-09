@@ -535,3 +535,42 @@ TIKSN.Data.Cache.Memory.SieveCacheOptions<TKey, TValue>.Eviction.set -> void
 TIKSN.Data.Cache.Memory.SieveCacheOptions<TKey, TValue>.SieveCacheOptions() -> void
 TIKSN.Data.Cache.Memory.SieveCacheServiceCollectionExtensions
 static TIKSN.Data.Cache.Memory.SieveCacheServiceCollectionExtensions.AddSieveCache<TKey, TValue>(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<TIKSN.Data.Cache.Memory.SieveCacheOptions<TKey, TValue>!>? configureOptions = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static TIKSN.Finance.Money.Abs(TIKSN.Finance.Money! value) -> TIKSN.Finance.Money!
+static TIKSN.Finance.Money.Average(System.Collections.Generic.IEnumerable<TIKSN.Finance.Money!>! values) -> TIKSN.Finance.Money!
+static TIKSN.Finance.Money.Ceiling(TIKSN.Finance.Money! value) -> TIKSN.Finance.Money!
+static TIKSN.Finance.Money.Clamp(TIKSN.Finance.Money! value, TIKSN.Finance.Money! min, TIKSN.Finance.Money! max) -> TIKSN.Finance.Money!
+static TIKSN.Finance.Money.Divide<T>(TIKSN.Finance.Money! left, T right) -> TIKSN.Finance.Money!
+static TIKSN.Finance.Money.Floor(TIKSN.Finance.Money! value) -> TIKSN.Finance.Money!
+static TIKSN.Finance.Money.Max(TIKSN.Finance.Money! left, TIKSN.Finance.Money! right) -> TIKSN.Finance.Money!
+static TIKSN.Finance.Money.Min(TIKSN.Finance.Money! left, TIKSN.Finance.Money! right) -> TIKSN.Finance.Money!
+static TIKSN.Finance.Money.Mod<T>(TIKSN.Finance.Money! left, T right) -> TIKSN.Finance.Money!
+static TIKSN.Finance.Money.MultiplicativeIdentity.get -> decimal
+static TIKSN.Finance.Money.Multiply<T>(TIKSN.Finance.Money! left, T right) -> TIKSN.Finance.Money!
+static TIKSN.Finance.Money.Multiply<T>(T left, TIKSN.Finance.Money! right) -> TIKSN.Finance.Money!
+static TIKSN.Finance.Money.operator -(TIKSN.Finance.Money! left, TIKSN.Finance.Money! right) -> TIKSN.Finance.Money!
+static TIKSN.Finance.Money.operator -(TIKSN.Finance.Money! value) -> TIKSN.Finance.Money!
+static TIKSN.Finance.Money.operator !=(TIKSN.Finance.Money? left, TIKSN.Finance.Money? right) -> bool
+static TIKSN.Finance.Money.operator *(decimal left, TIKSN.Finance.Money! right) -> TIKSN.Finance.Money!
+static TIKSN.Finance.Money.operator *(TIKSN.Finance.Money! left, decimal right) -> TIKSN.Finance.Money!
+static TIKSN.Finance.Money.operator /(TIKSN.Finance.Money! left, decimal right) -> TIKSN.Finance.Money!
+static TIKSN.Finance.Money.operator /(TIKSN.Finance.Money! left, TIKSN.Finance.Money! right) -> decimal
+static TIKSN.Finance.Money.operator %(TIKSN.Finance.Money! left, decimal right) -> TIKSN.Finance.Money!
+static TIKSN.Finance.Money.operator %(TIKSN.Finance.Money! left, TIKSN.Finance.Money! right) -> decimal
+static TIKSN.Finance.Money.operator +(TIKSN.Finance.Money! left, TIKSN.Finance.Money! right) -> TIKSN.Finance.Money!
+static TIKSN.Finance.Money.operator +(TIKSN.Finance.Money! value) -> TIKSN.Finance.Money!
+static TIKSN.Finance.Money.operator <(TIKSN.Finance.Money! left, TIKSN.Finance.Money! right) -> bool
+static TIKSN.Finance.Money.operator <=(TIKSN.Finance.Money! left, TIKSN.Finance.Money! right) -> bool
+static TIKSN.Finance.Money.operator ==(TIKSN.Finance.Money? left, TIKSN.Finance.Money? right) -> bool
+static TIKSN.Finance.Money.operator >(TIKSN.Finance.Money! left, TIKSN.Finance.Money! right) -> bool
+static TIKSN.Finance.Money.operator >=(TIKSN.Finance.Money! left, TIKSN.Finance.Money! right) -> bool
+static TIKSN.Finance.Money.Round(TIKSN.Finance.Money! value) -> TIKSN.Finance.Money!
+static TIKSN.Finance.Money.Round(TIKSN.Finance.Money! value, int decimals) -> TIKSN.Finance.Money!
+static TIKSN.Finance.Money.Round(TIKSN.Finance.Money! value, int decimals, System.MidpointRounding mode) -> TIKSN.Finance.Money!
+static TIKSN.Finance.Money.Round(TIKSN.Finance.Money! value, System.MidpointRounding mode) -> TIKSN.Finance.Money!
+static TIKSN.Finance.Money.Sign(TIKSN.Finance.Money! value) -> int
+static TIKSN.Finance.Money.Sum(System.Collections.Generic.IEnumerable<TIKSN.Finance.Money!>! values) -> TIKSN.Finance.Money!
+static TIKSN.Finance.Money.Sum(TIKSN.Finance.CurrencyInfo! currency, System.Collections.Generic.IEnumerable<TIKSN.Finance.Money!>! values) -> TIKSN.Finance.Money!
+static TIKSN.Finance.Money.Truncate(TIKSN.Finance.Money! value) -> TIKSN.Finance.Money!
+static TIKSN.Finance.Money.Zero(TIKSN.Finance.CurrencyInfo! currency) -> TIKSN.Finance.Money!
+TIKSN.Finance.Money.TryFormat(System.Span<byte> utf8Destination, out int bytesWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool
+TIKSN.Finance.Money.TryFormat(System.Span<char> destination, out int charsWritten, System.ReadOnlySpan<char> format, System.IFormatProvider? provider) -> bool

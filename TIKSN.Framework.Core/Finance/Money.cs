@@ -1,9 +1,26 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Numerics;
 
 namespace TIKSN.Finance;
 
-public sealed class Money : IEquatable<Money>, IComparable<Money>, IFormattable, IComparable
+public sealed class Money :
+    IEquatable<Money>,
+    IComparable<Money>,
+    ISpanFormattable,
+    IUtf8SpanFormattable,
+    IComparable,
+    IAdditionOperators<Money, Money, Money>,
+    ISubtractionOperators<Money, Money, Money>,
+    IUnaryPlusOperators<Money, Money>,
+    IUnaryNegationOperators<Money, Money>,
+    IComparisonOperators<Money, Money, bool>,
+    IMultiplyOperators<Money, decimal, Money>,
+    IMultiplicativeIdentity<Money, decimal>,
+    IDivisionOperators<Money, decimal, Money>,
+    IDivisionOperators<Money, Money, decimal>,
+    IModulusOperators<Money, decimal, Money>,
+    IModulusOperators<Money, Money, decimal>
 {
     public Money(CurrencyInfo currency, decimal amount = decimal.Zero)
     {
@@ -11,9 +28,18 @@ public sealed class Money : IEquatable<Money>, IComparable<Money>, IFormattable,
         this.Amount = amount;
     }
 
+    public static decimal MultiplicativeIdentity => decimal.One;
+
     public decimal Amount { get; }
 
     public CurrencyInfo Currency { get; }
+
+    public static Money Abs(Money value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+
+        return new(value.Currency, Math.Abs(value.Amount));
+    }
 
     public static Money Add(Money left, Money right)
     {
@@ -23,6 +49,32 @@ public sealed class Money : IEquatable<Money>, IComparable<Money>, IFormattable,
         AssertCurrenciesIdentical(left, right);
 
         return new(left.Currency, left.Amount + right.Amount);
+    }
+
+    public static Money Average(IEnumerable<Money> values)
+    {
+        var (currency, total, count) = AggregateValues(values);
+
+        return new(currency, total / count);
+    }
+
+    public static Money Ceiling(Money value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+
+        return new(value.Currency, Math.Ceiling(value.Amount));
+    }
+
+    public static Money Clamp(Money value, Money min, Money max)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        ArgumentNullException.ThrowIfNull(min);
+        ArgumentNullException.ThrowIfNull(max);
+
+        AssertCurrenciesIdentical(value, min);
+        AssertCurrenciesIdentical(value, max);
+
+        return new(value.Currency, Math.Clamp(value.Amount, min.Amount, max.Amount));
     }
 
     public static int CompareTo(Money first, Money second)
@@ -43,67 +95,12 @@ public sealed class Money : IEquatable<Money>, IComparable<Money>, IFormattable,
         return left.Amount / right.Amount;
     }
 
-    public static Money Divide(Money left, byte right)
+    public static Money Divide<T>(Money left, T right)
+        where T : INumber<T>
     {
         ArgumentNullException.ThrowIfNull(left);
 
-        return new(left.Currency, left.Amount / right);
-    }
-
-    public static Money Divide(Money left, sbyte right)
-    {
-        ArgumentNullException.ThrowIfNull(left);
-
-        return new(left.Currency, left.Amount / right);
-    }
-
-    public static Money Divide(Money left, short right)
-    {
-        ArgumentNullException.ThrowIfNull(left);
-
-        return new(left.Currency, left.Amount / right);
-    }
-
-    public static Money Divide(Money left, ushort right)
-    {
-        ArgumentNullException.ThrowIfNull(left);
-
-        return new(left.Currency, left.Amount / right);
-    }
-
-    public static Money Divide(Money left, int right)
-    {
-        ArgumentNullException.ThrowIfNull(left);
-
-        return new(left.Currency, left.Amount / right);
-    }
-
-    public static Money Divide(Money left, uint right)
-    {
-        ArgumentNullException.ThrowIfNull(left);
-
-        return new(left.Currency, left.Amount / right);
-    }
-
-    public static Money Divide(Money left, long right)
-    {
-        ArgumentNullException.ThrowIfNull(left);
-
-        return new(left.Currency, left.Amount / right);
-    }
-
-    public static Money Divide(Money left, ulong right)
-    {
-        ArgumentNullException.ThrowIfNull(left);
-
-        return new(left.Currency, left.Amount / right);
-    }
-
-    public static Money Divide(Money left, decimal right)
-    {
-        ArgumentNullException.ThrowIfNull(left);
-
-        return new(left.Currency, left.Amount / right);
+        return new(left.Currency, left.Amount / decimal.CreateChecked(right));
     }
 
     public static bool Equals(Money? first, Money? second)
@@ -133,11 +130,31 @@ public sealed class Money : IEquatable<Money>, IComparable<Money>, IFormattable,
         return first.Amount.Equals(second.Amount);
     }
 
-    public static Money Mod(Money left, byte right)
+    public static Money Floor(Money value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+
+        return new(value.Currency, Math.Floor(value.Amount));
+    }
+
+    public static Money Max(Money left, Money right)
     {
         ArgumentNullException.ThrowIfNull(left);
+        ArgumentNullException.ThrowIfNull(right);
 
-        return new(left.Currency, left.Amount % right);
+        AssertCurrenciesIdentical(left, right);
+
+        return left.Amount >= right.Amount ? left : right;
+    }
+
+    public static Money Min(Money left, Money right)
+    {
+        ArgumentNullException.ThrowIfNull(left);
+        ArgumentNullException.ThrowIfNull(right);
+
+        AssertCurrenciesIdentical(left, right);
+
+        return left.Amount <= right.Amount ? left : right;
     }
 
     public static decimal Mod(Money left, Money right)
@@ -150,117 +167,24 @@ public sealed class Money : IEquatable<Money>, IComparable<Money>, IFormattable,
         return left.Amount % right.Amount;
     }
 
-    public static Money Mod(Money left, short right)
+    public static Money Mod<T>(Money left, T right)
+        where T : INumber<T>
     {
         ArgumentNullException.ThrowIfNull(left);
 
-        return new(left.Currency, left.Amount % right);
+        return new(left.Currency, left.Amount % decimal.CreateChecked(right));
     }
 
-    public static Money Mod(Money left, ushort right)
+    public static Money Multiply<T>(Money left, T right)
+        where T : INumber<T>
     {
         ArgumentNullException.ThrowIfNull(left);
 
-        return new(left.Currency, left.Amount % right);
+        return new(left.Currency, left.Amount * decimal.CreateChecked(right));
     }
 
-    public static Money Mod(Money left, int right)
-    {
-        ArgumentNullException.ThrowIfNull(left);
-
-        return new(left.Currency, left.Amount % right);
-    }
-
-    public static Money Mod(Money left, uint right)
-    {
-        ArgumentNullException.ThrowIfNull(left);
-
-        return new(left.Currency, left.Amount % right);
-    }
-
-    public static Money Mod(Money left, long right)
-    {
-        ArgumentNullException.ThrowIfNull(left);
-
-        return new(left.Currency, left.Amount % right);
-    }
-
-    public static Money Mod(Money left, ulong right)
-    {
-        ArgumentNullException.ThrowIfNull(left);
-
-        return new(left.Currency, left.Amount % right);
-    }
-
-    public static Money Mod(Money left, decimal right)
-    {
-        ArgumentNullException.ThrowIfNull(left);
-
-        return new(left.Currency, left.Amount % right);
-    }
-
-    public static Money Multiply(Money left, byte right)
-    {
-        ArgumentNullException.ThrowIfNull(left);
-
-        return new(left.Currency, left.Amount * right);
-    }
-
-    public static Money Multiply(Money left, sbyte right)
-    {
-        ArgumentNullException.ThrowIfNull(left);
-
-        return new(left.Currency, left.Amount * right);
-    }
-
-    public static Money Multiply(Money left, short right)
-    {
-        ArgumentNullException.ThrowIfNull(left);
-
-        return new(left.Currency, left.Amount * right);
-    }
-
-    public static Money Multiply(Money left, ushort right)
-    {
-        ArgumentNullException.ThrowIfNull(left);
-
-        return new(left.Currency, left.Amount * right);
-    }
-
-    public static Money Multiply(Money left, int right)
-    {
-        ArgumentNullException.ThrowIfNull(left);
-
-        return new(left.Currency, left.Amount * right);
-    }
-
-    public static Money Multiply(Money left, uint right)
-    {
-        ArgumentNullException.ThrowIfNull(left);
-
-        return new(left.Currency, left.Amount * right);
-    }
-
-    public static Money Multiply(Money left, long right)
-    {
-        ArgumentNullException.ThrowIfNull(left);
-
-        return new(left.Currency, left.Amount * right);
-    }
-
-    public static Money Multiply(Money left, ulong right)
-    {
-        ArgumentNullException.ThrowIfNull(left);
-
-        return new(left.Currency, left.Amount * right);
-    }
-
-    public static Money Multiply(Money left, decimal right)
-    {
-        ArgumentNullException.ThrowIfNull(left);
-
-        return new(left.Currency, left.Amount * right);
-    }
+    public static Money Multiply<T>(T left, Money right)
+        where T : INumber<T> => Multiply(right, left);
 
     public static Money Negate(Money money)
     {
@@ -276,6 +200,26 @@ public sealed class Money : IEquatable<Money>, IComparable<Money>, IFormattable,
         return money;
     }
 
+    public static Money Round(Money value) => Round(value, 0, MidpointRounding.ToEven);
+
+    public static Money Round(Money value, int decimals) => Round(value, decimals, MidpointRounding.ToEven);
+
+    public static Money Round(Money value, MidpointRounding mode) => Round(value, 0, mode);
+
+    public static Money Round(Money value, int decimals, MidpointRounding mode)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+
+        return new(value.Currency, Math.Round(value.Amount, decimals, mode));
+    }
+
+    public static int Sign(Money value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+
+        return Math.Sign(value.Amount);
+    }
+
     public static Money Subtract(Money left, Money right)
     {
         ArgumentNullException.ThrowIfNull(left);
@@ -286,83 +230,67 @@ public sealed class Money : IEquatable<Money>, IComparable<Money>, IFormattable,
         return new(left.Currency, left.Amount - right.Amount);
     }
 
-    public static Money operator +(Money first, Money second) => Add(first, second);
+    public static Money Sum(IEnumerable<Money> values)
+    {
+        var (currency, total, _) = AggregateValues(values);
 
-    public static Money operator /(Money dividend, sbyte divisor) => Divide(dividend, divisor);
+        return new(currency, total);
+    }
 
-    public static decimal operator /(Money dividend, Money divisor) => Divide(dividend, divisor);
+    public static Money Sum(CurrencyInfo currency, IEnumerable<Money> values)
+    {
+        ArgumentNullException.ThrowIfNull(currency);
 
-    public static Money operator /(Money dividend, byte divisor) => Divide(dividend, divisor);
+        var (_, total, _) = AggregateValues(values, currency);
 
-    public static Money operator /(Money dividend, short divisor) => Divide(dividend, divisor);
+        return new(currency, total);
+    }
 
-    public static Money operator /(Money dividend, ushort divisor) => Divide(dividend, divisor);
+    public static Money Truncate(Money value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
 
-    public static Money operator /(Money dividend, int divisor) => Divide(dividend, divisor);
+        return new(value.Currency, Math.Truncate(value.Amount));
+    }
 
-    public static Money operator /(Money dividend, uint divisor) => Divide(dividend, divisor);
+    public static Money Zero(CurrencyInfo currency)
+    {
+        ArgumentNullException.ThrowIfNull(currency);
 
-    public static Money operator /(Money dividend, long divisor) => Divide(dividend, divisor);
+        return new(currency, decimal.Zero);
+    }
 
-    public static Money operator /(Money dividend, ulong divisor) => Divide(dividend, divisor);
+    public static Money operator +(Money left, Money right) => Add(left, right);
 
-    public static Money operator /(Money dividend, decimal divisor) => Divide(dividend, divisor);
+    public static decimal operator /(Money left, Money right) => Divide(left, right);
 
-    public static bool operator ==(Money first, Money second) => Equals(first, second);
+    public static Money operator /(Money left, decimal right) => Divide(left, right);
 
-    public static bool operator >(Money first, Money second) => CompareTo(first, second) > 0;
+    public static bool operator ==(Money? left, Money? right) => Equals(left, right);
 
-    public static bool operator >=(Money first, Money second) => CompareTo(first, second) >= 0;
+    public static bool operator >(Money left, Money right) => CompareTo(left, right) > 0;
 
-    public static bool operator !=(Money first, Money second) => !Equals(first, second);
+    public static bool operator >=(Money left, Money right) => CompareTo(left, right) >= 0;
 
-    public static bool operator <(Money first, Money second) => CompareTo(first, second) < 0;
+    public static bool operator !=(Money? left, Money? right) => !Equals(left, right);
 
-    public static bool operator <=(Money first, Money second) => CompareTo(first, second) <= 0;
+    public static bool operator <(Money left, Money right) => CompareTo(left, right) < 0;
 
-    public static Money operator %(Money dividend, sbyte divisor) => Mod(dividend, divisor);
+    public static bool operator <=(Money left, Money right) => CompareTo(left, right) <= 0;
 
-    public static Money operator %(Money dividend, byte divisor) => Mod(dividend, divisor);
+    public static Money operator %(Money left, decimal right) => Mod(left, right);
 
-    public static Money operator %(Money dividend, short divisor) => Mod(dividend, divisor);
+    public static decimal operator %(Money left, Money right) => Mod(left, right);
 
-    public static Money operator %(Money dividend, ushort divisor) => Mod(dividend, divisor);
+    public static Money operator *(decimal left, Money right) => Multiply(left, right);
 
-    public static Money operator %(Money dividend, int divisor) => Mod(dividend, divisor);
+    public static Money operator *(Money left, decimal right) => Multiply(left, right);
 
-    public static Money operator %(Money dividend, uint divisor) => Mod(dividend, divisor);
+    public static Money operator -(Money left, Money right) => Subtract(left, right);
 
-    public static Money operator %(Money dividend, long divisor) => Mod(dividend, divisor);
+    public static Money operator -(Money value) => Negate(value);
 
-    public static Money operator %(Money dividend, ulong divisor) => Mod(dividend, divisor);
-
-    public static Money operator %(Money dividend, decimal divisor) => Mod(dividend, divisor);
-
-    public static decimal operator %(Money dividend, Money divisor) => Mod(dividend, divisor);
-
-    public static Money operator *(Money first, sbyte second) => Multiply(first, second);
-
-    public static Money operator *(Money first, byte second) => Multiply(first, second);
-
-    public static Money operator *(Money first, short second) => Multiply(first, second);
-
-    public static Money operator *(Money first, ushort second) => Multiply(first, second);
-
-    public static Money operator *(Money first, int second) => Multiply(first, second);
-
-    public static Money operator *(Money first, uint second) => Multiply(first, second);
-
-    public static Money operator *(Money first, long second) => Multiply(first, second);
-
-    public static Money operator *(Money first, ulong second) => Multiply(first, second);
-
-    public static Money operator *(Money first, decimal second) => Multiply(first, second);
-
-    public static Money operator -(Money first, Money second) => Subtract(first, second);
-
-    public static Money operator -(Money money) => Negate(money);
-
-    public static Money operator +(Money money) => Plus(money);
+    public static Money operator +(Money value) => Plus(value);
 
     public int CompareTo(Money? other)
     {
@@ -419,25 +347,8 @@ public sealed class Money : IEquatable<Money>, IComparable<Money>, IFormattable,
 
     public string ToString(string? format, IFormatProvider? formatProvider)
     {
-        var nfi = (NumberFormatInfo)NumberFormatInfo.GetInstance(formatProvider).Clone();
+        var (nfi, amountFormat) = this.PrepareFormat(format, formatProvider);
 
-        Debug.Assert(!nfi.IsReadOnly);
-        var currencyFormat = "S";
-        var amountFormat = "C";
-
-        if (!string.IsNullOrEmpty(format))
-        {
-            currencyFormat = format[..1];
-
-            amountFormat += format[1..];
-        }
-
-        nfi.CurrencySymbol = currencyFormat switch
-        {
-            "S" => this.Currency.CurrencySymbol,
-            "I" => this.Currency.ISOCurrencySymbol,
-            _ => throw new FormatException(),
-        };
         return this.Amount.ToString(amountFormat, nfi);
     }
 
@@ -445,11 +356,104 @@ public sealed class Money : IEquatable<Money>, IComparable<Money>, IFormattable,
 
     public string ToString(string format) => this.ToString(format, CultureInfo.CurrentCulture);
 
-    private static void AssertCurrenciesIdentical(Money first, Money second)
+    public bool TryFormat(
+        Span<char> destination,
+        out int charsWritten,
+        ReadOnlySpan<char> format,
+        IFormatProvider? provider)
     {
-        if (!first.Currency.Equals(second.Currency))
+        var (nfi, amountFormat) = this.PrepareFormat(format, provider);
+
+        return this.Amount.TryFormat(destination, out charsWritten, amountFormat, nfi);
+    }
+
+    public bool TryFormat(
+        Span<byte> utf8Destination,
+        out int bytesWritten,
+        ReadOnlySpan<char> format,
+        IFormatProvider? provider)
+    {
+        var (nfi, amountFormat) = this.PrepareFormat(format, provider);
+
+        return this.Amount.TryFormat(utf8Destination, out bytesWritten, amountFormat, nfi);
+    }
+
+    private static (CurrencyInfo Currency, decimal Total, long Count) AggregateValues(
+        IEnumerable<Money> values,
+        CurrencyInfo? defaultCurrency = null)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+
+        var currency = defaultCurrency;
+        var total = decimal.Zero;
+        var count = 0L;
+
+        foreach (var current in values)
+        {
+            if (current is null)
+            {
+                throw new ArgumentException("Money collection cannot contain null elements.", nameof(values));
+            }
+
+            if (currency is null)
+            {
+                currency = current.Currency;
+            }
+            else
+            {
+                AssertCurrenciesIdentical(currency, current.Currency);
+            }
+
+            total += current.Amount;
+            count++;
+        }
+
+        if (currency is null)
+        {
+            throw new InvalidOperationException("Sequence contains no elements.");
+        }
+
+        return (currency, total, count);
+    }
+
+    private static void AssertCurrenciesIdentical(Money first, Money second) =>
+        AssertCurrenciesIdentical(first.Currency, second.Currency);
+
+    private static void AssertCurrenciesIdentical(CurrencyInfo first, CurrencyInfo second)
+    {
+        if (!first.Equals(second))
         {
             throw new InvalidOperationException("Money values are in different currencies.");
         }
+    }
+
+    private (NumberFormatInfo FormatInfo, string AmountFormat) PrepareFormat(
+        ReadOnlySpan<char> format,
+        IFormatProvider? formatProvider)
+    {
+        var nfi = (NumberFormatInfo)NumberFormatInfo.GetInstance(formatProvider).Clone();
+
+        Debug.Assert(!nfi.IsReadOnly);
+        var currencyFormat = 'S';
+        var amountFormat = "C";
+
+        if (!format.IsEmpty)
+        {
+            currencyFormat = format[0];
+
+            if (format.Length > 1)
+            {
+                amountFormat = $"C{format[1..]}";
+            }
+        }
+
+        nfi.CurrencySymbol = currencyFormat switch
+        {
+            'S' => this.Currency.CurrencySymbol,
+            'I' => this.Currency.ISOCurrencySymbol,
+            _ => throw new FormatException(),
+        };
+
+        return (nfi, amountFormat);
     }
 }
