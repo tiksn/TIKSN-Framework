@@ -1,5 +1,7 @@
 using System;
 using System.Globalization;
+using System.Numerics;
+using System.Text;
 using System.Threading;
 using Shouldly;
 using TIKSN.Finance;
@@ -40,6 +42,41 @@ public class MoneyTests
     }
 
     [Fact]
+    public void Abs001()
+    {
+        var dollar = new CurrencyInfo(new RegionInfo("US"));
+        var negative = new Money(dollar, amount: -42.5m);
+        var positive = new Money(dollar, amount: 42.5m);
+
+        var absNegative = Money.Abs(negative);
+        var absPositive = Money.Abs(positive);
+
+        absNegative.Currency.ShouldBe(dollar);
+        absNegative.Amount.ShouldBe(42.5m);
+        absPositive.Amount.ShouldBe(42.5m);
+    }
+
+    [Fact]
+    public void Average001()
+    {
+        var dollar = new CurrencyInfo(new RegionInfo("US"));
+        var values = new[]
+        {
+            new Money(dollar, amount: 10m),
+            new Money(dollar, amount: 20m),
+            new Money(dollar, amount: 30m),
+        };
+
+        var avg = Money.Average(values);
+
+        avg.Currency.ShouldBe(dollar);
+        avg.Amount.ShouldBe(20m);
+    }
+
+    [Fact]
+    public void AverageEmptyThrows001() => _ = Should.Throw<InvalidOperationException>(() => Money.Average([]));
+
+    [Fact]
     public void BuyAndSell001()
     {
         var italy = new RegionInfo("IT");
@@ -78,6 +115,37 @@ public class MoneyTests
             (butterPrice / butterPart);
 
         buyerWallet.Amount.ShouldBe(1950m);
+    }
+
+    [Fact]
+    public void Ceiling001()
+    {
+        var dollar = new CurrencyInfo(new RegionInfo("US"));
+
+        Money.Ceiling(new Money(dollar, amount: 12.1m)).Amount.ShouldBe(13m);
+        Money.Ceiling(new Money(dollar, amount: -12.9m)).Amount.ShouldBe(-12m);
+    }
+
+    [Fact]
+    public void Clamp001()
+    {
+        var dollar = new CurrencyInfo(new RegionInfo("US"));
+        var min = new Money(dollar, amount: 10m);
+        var max = new Money(dollar, amount: 100m);
+
+        Money.Clamp(new Money(dollar, amount: 5m), min, max).Amount.ShouldBe(10m);
+        Money.Clamp(new Money(dollar, amount: 50m), min, max).Amount.ShouldBe(50m);
+        Money.Clamp(new Money(dollar, amount: 150m), min, max).Amount.ShouldBe(100m);
+    }
+
+    [Fact]
+    public void ClampDifferentCurrencyThrows001()
+    {
+        var dollar = new CurrencyInfo(new RegionInfo("US"));
+        var euro = new CurrencyInfo(new RegionInfo("DE"));
+
+        _ = Should.Throw<InvalidOperationException>(() =>
+            Money.Clamp(new Money(dollar, 10m), new Money(euro, 5m), new Money(dollar, 20m)));
     }
 
     [Fact]
@@ -284,6 +352,21 @@ public class MoneyTests
     }
 
     [Fact]
+    public void EqualityNull001()
+    {
+        var dollar = new CurrencyInfo(new RegionInfo("en-US"));
+        var money = new Money(dollar, amount: 125.6m);
+        Money? nullMoney = null;
+
+        (money == nullMoney).ShouldBeFalse();
+        (nullMoney == money).ShouldBeFalse();
+        (nullMoney == null).ShouldBeTrue();
+        (money != nullMoney).ShouldBeTrue();
+        (nullMoney != money).ShouldBeTrue();
+        (nullMoney != null).ShouldBeFalse();
+    }
+
+    [Fact]
     public void Equals001()
     {
         var unitedStates = new RegionInfo("en-US");
@@ -315,6 +398,115 @@ public class MoneyTests
         object m2 = new Money(dollar, amount: 145.6m);
 
         m1.Equals(m2).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Floor001()
+    {
+        var dollar = new CurrencyInfo(new RegionInfo("US"));
+
+        Money.Floor(new Money(dollar, amount: 12.9m)).Amount.ShouldBe(12m);
+        Money.Floor(new Money(dollar, amount: -12.1m)).Amount.ShouldBe(-13m);
+    }
+
+    [Fact]
+    public void GenericDivide001()
+    {
+        var franc = new CurrencyInfo(new RegionInfo("CH"));
+        var budget = new Money(franc, amount: 1520m);
+
+        Money.Divide(budget, (sbyte)4).Amount.ShouldBe(380m);
+        Money.Divide(budget, (byte)5).Amount.ShouldBe(304m);
+        Money.Divide(budget, (short)8).Amount.ShouldBe(190m);
+        Money.Divide(budget, (ushort)10).Amount.ShouldBe(152m);
+        Money.Divide(budget, 20).Amount.ShouldBe(76m);
+        Money.Divide(budget, 40u).Amount.ShouldBe(38m);
+        Money.Divide(budget, 80L).Amount.ShouldBe(19m);
+        Money.Divide(budget, 160UL).Amount.ShouldBe(9.5m);
+        Money.Divide(budget, (Int128)320).Amount.ShouldBe(4.75m);
+        Money.Divide(budget, (UInt128)640).Amount.ShouldBe(2.375m);
+        Money.Divide(budget, 2.5m).Amount.ShouldBe(608m);
+        Money.Divide(budget, 2.5d).Amount.ShouldBe(608m);
+    }
+
+    [Fact]
+    public void GenericMathOperators001()
+    {
+        static T CombineAndScale<T>(T a, T b, decimal factor, decimal divisor, decimal modulus)
+            where T :
+            IAdditionOperators<T, T, T>,
+            ISubtractionOperators<T, T, T>,
+            IUnaryPlusOperators<T, T>,
+            IUnaryNegationOperators<T, T>,
+            IComparisonOperators<T, T, bool>,
+            IMultiplyOperators<T, decimal, T>,
+            IDivisionOperators<T, decimal, T>,
+            IDivisionOperators<T, T, decimal>,
+            IModulusOperators<T, decimal, T>,
+            IModulusOperators<T, T, decimal>
+        {
+            var sum = +a + b;
+            var scaled = sum * factor / divisor % modulus;
+            var ratio = sum / a;
+            var remainder = sum % a;
+            if (ratio > 0m && remainder >= 0m && scaled > -sum)
+            {
+                return scaled - (-a);
+            }
+
+            return scaled;
+        }
+
+        var dollar = new CurrencyInfo(new RegionInfo("US"));
+        var first = new Money(dollar, amount: 100m);
+        var second = new Money(dollar, amount: 50m);
+
+        var result = CombineAndScale(first, second, factor: 3m, divisor: 2m, modulus: 100m);
+
+        result.Currency.ShouldBe(dollar);
+        result.Amount.ShouldBe(125m);
+    }
+
+    [Fact]
+    public void GenericMod001()
+    {
+        var krone = new CurrencyInfo(new RegionInfo("DK"));
+        var budget = new Money(krone, amount: 135m);
+
+        Money.Mod(budget, (sbyte)12).Amount.ShouldBe(3m);
+        Money.Mod(budget, (byte)10).Amount.ShouldBe(5m);
+        Money.Mod(budget, (short)11).Amount.ShouldBe(3m);
+        Money.Mod(budget, (ushort)25).Amount.ShouldBe(10m);
+        Money.Mod(budget, 26).Amount.ShouldBe(5m);
+        Money.Mod(budget, 30u).Amount.ShouldBe(15m);
+        Money.Mod(budget, 40L).Amount.ShouldBe(15m);
+        Money.Mod(budget, 64UL).Amount.ShouldBe(7m);
+        Money.Mod(budget, (Int128)70).Amount.ShouldBe(65m);
+        Money.Mod(budget, (UInt128)100).Amount.ShouldBe(35m);
+        Money.Mod(budget, 12.5m).Amount.ShouldBe(10m);
+        Money.Mod(budget, 12.5d).Amount.ShouldBe(10m);
+    }
+
+    [Fact]
+    public void GenericMultiply001()
+    {
+        var pound = new CurrencyInfo(new RegionInfo("GB"));
+        var payment = new Money(pound, amount: 12.5m);
+
+        Money.Multiply(payment, (sbyte)2).Amount.ShouldBe(25m);
+        Money.Multiply(payment, (byte)3).Amount.ShouldBe(37.5m);
+        Money.Multiply(payment, (short)4).Amount.ShouldBe(50m);
+        Money.Multiply(payment, (ushort)5).Amount.ShouldBe(62.5m);
+        Money.Multiply(payment, 6).Amount.ShouldBe(75m);
+        Money.Multiply(payment, 7u).Amount.ShouldBe(87.5m);
+        Money.Multiply(payment, 8L).Amount.ShouldBe(100m);
+        Money.Multiply(payment, 9UL).Amount.ShouldBe(112.5m);
+        Money.Multiply(payment, (Int128)10).Amount.ShouldBe(125m);
+        Money.Multiply(payment, (UInt128)11).Amount.ShouldBe(137.5m);
+        Money.Multiply(payment, 1.5m).Amount.ShouldBe(18.75m);
+        Money.Multiply(payment, 1.5d).Amount.ShouldBe(18.75m);
+        Money.Multiply(3, payment).Amount.ShouldBe(37.5m);
+        Money.Multiply(1.5m, payment).Amount.ShouldBe(18.75m);
     }
 
     [Fact]
@@ -434,6 +626,44 @@ public class MoneyTests
         (m2 <= m1).ShouldBeFalse();
         (m1.CompareTo(m2) <= 0).ShouldBeTrue();
         (m2.CompareTo(m1) <= 0).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Max001()
+    {
+        var dollar = new CurrencyInfo(new RegionInfo("US"));
+        var lower = new Money(dollar, amount: 10m);
+        var higher = new Money(dollar, amount: 25m);
+
+        Money.Max(lower, higher).ShouldBe(higher);
+        Money.Max(higher, lower).ShouldBe(higher);
+    }
+
+    [Fact]
+    public void Min001()
+    {
+        var dollar = new CurrencyInfo(new RegionInfo("US"));
+        var lower = new Money(dollar, amount: 10m);
+        var higher = new Money(dollar, amount: 25m);
+
+        Money.Min(lower, higher).ShouldBe(lower);
+        Money.Min(higher, lower).ShouldBe(lower);
+    }
+
+    [Fact]
+    public void MultiplicativeIdentity001()
+    {
+        static TScale Identity<TMoney, TScale>()
+            where TMoney : IMultiplicativeIdentity<TMoney, TScale> =>
+            TMoney.MultiplicativeIdentity;
+
+        var dollar = new CurrencyInfo(new RegionInfo("US"));
+        var money = new Money(dollar, amount: 42.5m);
+
+        var identity = Identity<Money, decimal>();
+
+        identity.ShouldBe(1m);
+        (money * identity).ShouldBe(money);
     }
 
     [Fact]
@@ -912,6 +1142,75 @@ public class MoneyTests
     }
 
     [Fact]
+    public void OperatorMultiply011()
+    {
+        var pound = new CurrencyInfo(new RegionInfo("GB"));
+        var payment = new Money(pound, amount: 12.5m);
+
+        var wallet1 = 3 * payment;
+        var wallet2 = 1.5m * payment;
+
+        wallet1.Amount.ShouldBe(37.5m);
+        wallet2.Amount.ShouldBe(18.75m);
+    }
+
+    [Fact]
+    public void Round001()
+    {
+        var dollar = new CurrencyInfo(new RegionInfo("US"));
+
+        Money.Round(new Money(dollar, amount: 2.5m)).Amount.ShouldBe(2m);
+        Money.Round(new Money(dollar, amount: 2.5m), MidpointRounding.AwayFromZero).Amount.ShouldBe(3m);
+        Money.Round(new Money(dollar, amount: 2.345m), decimals: 2).Amount.ShouldBe(2.34m);
+        Money.Round(new Money(dollar, amount: 2.345m), decimals: 2, MidpointRounding.AwayFromZero).Amount
+            .ShouldBe(2.35m);
+    }
+
+    [Fact]
+    public void Sign001()
+    {
+        var dollar = new CurrencyInfo(new RegionInfo("US"));
+
+        Money.Sign(new Money(dollar, amount: -5m)).ShouldBe(-1);
+        Money.Sign(new Money(dollar, amount: 0m)).ShouldBe(0);
+        Money.Sign(new Money(dollar, amount: 5m)).ShouldBe(1);
+    }
+
+    [Fact]
+    public void Sum001()
+    {
+        var dollar = new CurrencyInfo(new RegionInfo("US"));
+        var values = new[]
+        {
+            new Money(dollar, amount: 10m),
+            new Money(dollar, amount: 20.5m),
+            new Money(dollar, amount: 30m),
+        };
+
+        var sum1 = Money.Sum(values);
+        var sum2 = Money.Sum(dollar, values);
+        var emptySum = Money.Sum(dollar, []);
+
+        sum1.Currency.ShouldBe(dollar);
+        sum1.Amount.ShouldBe(60.5m);
+        sum2.Amount.ShouldBe(60.5m);
+        emptySum.Currency.ShouldBe(dollar);
+        emptySum.Amount.ShouldBe(0m);
+    }
+
+    [Fact]
+    public void SumDifferentCurrencyThrows001()
+    {
+        var dollar = new CurrencyInfo(new RegionInfo("US"));
+        var euro = new CurrencyInfo(new RegionInfo("DE"));
+
+        _ = Should.Throw<InvalidOperationException>(() =>
+            Money.Sum([new Money(dollar, 10m), new Money(euro, 20m)]));
+        _ = Should.Throw<InvalidOperationException>(() =>
+            Money.Sum(dollar, [new Money(euro, 20m)]));
+    }
+
+    [Fact]
     public void ToString022()
     {
         var unitedKingdom = new RegionInfo("GB");
@@ -985,6 +1284,47 @@ public class MoneyTests
     }
 
     [Fact]
+    public void Truncate001()
+    {
+        var dollar = new CurrencyInfo(new RegionInfo("US"));
+
+        Money.Truncate(new Money(dollar, amount: 12.9m)).Amount.ShouldBe(12m);
+        Money.Truncate(new Money(dollar, amount: -12.9m)).Amount.ShouldBe(-12m);
+    }
+
+    [Fact]
+    public void TryFormatChar001()
+    {
+        var pound = new CurrencyInfo(new RegionInfo("GB"));
+        var price = new Money(pound, amount: 56.42m);
+        var culture = new CultureInfo("en-US");
+
+        Span<char> buffer = stackalloc char[32];
+        price.TryFormat(buffer, out var written, "I2", culture).ShouldBeTrue();
+        buffer[..written].ToString().ShouldBe("GBP56.42");
+
+        Span<char> smallBuffer = stackalloc char[2];
+        price.TryFormat(smallBuffer, out var smallWritten, "S", culture).ShouldBeFalse();
+        smallWritten.ShouldBe(0);
+    }
+
+    [Fact]
+    public void TryFormatUtf8001()
+    {
+        var pound = new CurrencyInfo(new RegionInfo("GB"));
+        var price = new Money(pound, amount: 56.42m);
+        var culture = new CultureInfo("en-US");
+
+        Span<byte> buffer = stackalloc byte[32];
+        price.TryFormat(buffer, out var written, "S2", culture).ShouldBeTrue();
+        Encoding.UTF8.GetString(buffer[..written]).ShouldBe("£56.42");
+
+        Span<byte> smallBuffer = stackalloc byte[2];
+        price.TryFormat(smallBuffer, out var smallWritten, "S2", culture).ShouldBeFalse();
+        smallWritten.ShouldBe(0);
+    }
+
+    [Fact]
     public void UnaryNegation001()
     {
         var thetheUSA = new RegionInfo("US");
@@ -1008,5 +1348,16 @@ public class MoneyTests
 
         m2.Currency.ShouldBe(m1.Currency);
         m2.Amount.ShouldBe(235.6m);
+    }
+
+    [Fact]
+    public void Zero001()
+    {
+        var dollar = new CurrencyInfo(new RegionInfo("US"));
+
+        var zero = Money.Zero(dollar);
+
+        zero.Currency.ShouldBe(dollar);
+        zero.Amount.ShouldBe(decimal.Zero);
     }
 }
