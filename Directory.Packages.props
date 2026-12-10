@@ -81,6 +81,7 @@
     <PackageVersion Include="System.Interactive" Version="7.0.1" />
     <PackageVersion Include="System.Interactive.Async" Version="7.0.1" />
     <PackageVersion Include="System.Reactive" Version="7.0.0" />
+    <PackageVersion Include="System.Net.Http.WinHttpHandler" Version="11.0.1" />
     <PackageVersion Include="System.Security.Cryptography.Xml" Version="11.0.1" />
     <PackageVersion Include="Testcontainers.MongoDb" Version="4.17.0" />
     <PackageVersion Include="Testcontainers.RavenDb" Version="4.17.0" />
