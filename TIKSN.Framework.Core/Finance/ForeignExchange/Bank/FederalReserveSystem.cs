@@ -10,13 +10,15 @@ public class FederalReserveSystem : IFederalReserveSystem
 {
     private static readonly Uri DataUrl =
         new("https://www.federalreserve.gov/releases/h10/data/FRB_h10_xml.zip");
+
     private static readonly CultureInfo EnglishUnitedStates = new("en-US");
     private static readonly TimeSpan ExchangeRatesCacheDuration = TimeSpan.FromHours(6d);
+    private static readonly SemaphoreSlim ExchangeRatesSemaphore = new(initialCount: 1, maxCount: 1);
     private static IReadOnlyCollection<RawExchangeRate>? exchangeRatesCache;
     private static DateTimeOffset exchangeRatesCacheExpiration;
-    private static readonly SemaphoreSlim ExchangeRatesSemaphore = new(initialCount: 1, maxCount: 1);
     private static readonly TimeZoneInfo FederalReserveTimeZone = FindFederalReserveTimeZone();
     private static readonly CurrencyInfo UnitedStatesDollar = new(new RegionInfo("en-US"));
+
     private readonly ICurrencyFactory currencyFactory;
     private readonly ICurrencyPairFactory currencyPairFactory;
     private readonly HttpClient httpClient;
@@ -153,37 +155,6 @@ public class FederalReserveSystem : IFederalReserveSystem
         return TimeZoneInfo.FindSystemTimeZoneById("Eastern Standard Time");
     }
 
-    private static bool IsCurrencyPerUsdSeries(XElement? seriesElement)
-    {
-        if (seriesElement is null)
-        {
-            return false;
-        }
-
-        if (string.Equals(seriesElement.Attribute("UNIT")?.Value, "Currency:_Per_USD",
-                StringComparison.OrdinalIgnoreCase))
-        {
-            return true;
-        }
-
-        var seriesName = seriesElement.Attribute("SERIES_NAME")?.Value;
-
-        if (!string.IsNullOrWhiteSpace(seriesName))
-        {
-            return seriesName.StartsWith("RXI_", StringComparison.OrdinalIgnoreCase);
-        }
-
-        return false;
-    }
-
-    private static void ValidateDate(DateTimeOffset asOn, TimeProvider timeProvider)
-    {
-        if (asOn > timeProvider.GetUtcNow())
-        {
-            throw new ArgumentException("Exchange rate forecasting are not supported.", nameof(asOn));
-        }
-    }
-
     private static async Task<IReadOnlyCollection<RawExchangeRate>> GetRawExchangeRatesAsync(
         HttpClient httpClient,
         TimeProvider timeProvider,
@@ -217,6 +188,29 @@ public class FederalReserveSystem : IFederalReserveSystem
         {
             _ = ExchangeRatesSemaphore.Release();
         }
+    }
+
+    private static bool IsCurrencyPerUsdSeries(XElement? seriesElement)
+    {
+        if (seriesElement is null)
+        {
+            return false;
+        }
+
+        if (string.Equals(seriesElement.Attribute("UNIT")?.Value, "Currency:_Per_USD",
+                StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        var seriesName = seriesElement.Attribute("SERIES_NAME")?.Value;
+
+        if (!string.IsNullOrWhiteSpace(seriesName))
+        {
+            return seriesName.StartsWith("RXI_", StringComparison.OrdinalIgnoreCase);
+        }
+
+        return false;
     }
 
     private static async Task<IReadOnlyCollection<RawExchangeRate>> ReadRawExchangeRatesAsync(
@@ -282,6 +276,14 @@ public class FederalReserveSystem : IFederalReserveSystem
 
                 return result;
             }
+        }
+    }
+
+    private static void ValidateDate(DateTimeOffset asOn, TimeProvider timeProvider)
+    {
+        if (asOn > timeProvider.GetUtcNow())
+        {
+            throw new ArgumentException("Exchange rate forecasting are not supported.", nameof(asOn));
         }
     }
 
