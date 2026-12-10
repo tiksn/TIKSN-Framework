@@ -1,5 +1,6 @@
 using System.Globalization;
-using System.Text;
+using System.IO.Compression;
+using System.Xml;
 using System.Xml.Linq;
 using TIKSN.Globalization;
 
@@ -7,12 +8,12 @@ namespace TIKSN.Finance.ForeignExchange.Bank;
 
 public class FederalReserveSystem : IFederalReserveSystem
 {
-    private static readonly CompositeFormat DataUrlFormat =
-        CompositeFormat.Parse(
-            "https://www.federalreserve.gov/datadownload/Output.aspx?rel=H10&series=60f32914ab61dfab590e0e470153e3ae&lastObs=&from={0}&to={1}&filetype=sdmx&label=include&layout=seriescolumn");
-
+    private static readonly Uri DataUrl =
+        new("https://www.federalreserve.gov/releases/h10/data/FRB_h10_xml.zip");
     private static readonly CultureInfo EnglishUnitedStates = new("en-US");
-    private static readonly Dictionary<Uri, IReadOnlyCollection<ExchangeRate>> ExchangeRatesCache = [];
+    private static readonly TimeSpan ExchangeRatesCacheDuration = TimeSpan.FromHours(6d);
+    private static IReadOnlyCollection<RawExchangeRate>? exchangeRatesCache;
+    private static DateTimeOffset exchangeRatesCacheExpiration;
     private static readonly SemaphoreSlim ExchangeRatesSemaphore = new(initialCount: 1, maxCount: 1);
     private static readonly TimeZoneInfo FederalReserveTimeZone = FindFederalReserveTimeZone();
     private static readonly CurrencyInfo UnitedStatesDollar = new(new RegionInfo("en-US"));
@@ -101,27 +102,45 @@ public class FederalReserveSystem : IFederalReserveSystem
         CancellationToken cancellationToken)
     {
         var requestedDate = TimeZoneInfo.ConvertTime(asOn, FederalReserveTimeZone);
-        var dataUrl = new Uri(string.Format(EnglishUnitedStates, DataUrlFormat,
-            requestedDate.AddDays(-10d).ToString("MM/dd/yyyy", EnglishUnitedStates),
-            requestedDate.ToString("MM/dd/yyyy", EnglishUnitedStates)));
+        var requestedDateOnly = DateOnly.FromDateTime(requestedDate.DateTime);
+        var rawRates = await GetRawExchangeRatesAsync(
+            this.httpClient,
+            this.timeProvider,
+            cancellationToken).ConfigureAwait(false);
+        var result = new List<ExchangeRate>();
 
-        await ExchangeRatesSemaphore.WaitAsync(cancellationToken).ConfigureAwait(false);
-        try
+        foreach (var currencyRates in rawRates.GroupBy(static rate => rate.CurrencyCode, StringComparer.Ordinal))
         {
-            if (ExchangeRatesCache.TryGetValue(dataUrl, out var cachedRates))
+            var rate = currencyRates
+                .Where(observation => observation.AsOn <= requestedDateOnly)
+                .MaxBy(static observation => observation.AsOn);
+
+            if (rate is not null)
             {
-                return cachedRates;
+                var currencyCode = rate.CurrencyCode switch
+                {
+                    "ZAL" => "ZAR",
+                    "VEB" => "VEF",
+                    _ => rate.CurrencyCode,
+                };
+                var observationDate = TimeZoneInfo.ConvertTimeToUtc(
+                    rate.AsOn.ToDateTime(TimeOnly.MinValue),
+                    FederalReserveTimeZone);
+
+                result.Add(new ExchangeRate(
+                    this.currencyPairFactory.Create(UnitedStatesDollar, this.currencyFactory.Create(currencyCode)),
+                    new DateTimeOffset(observationDate),
+                    rate.Rate));
             }
-
-            var rates = await this.GetExchangeRatesCoreAsync(dataUrl, cancellationToken).ConfigureAwait(false);
-            ExchangeRatesCache[dataUrl] = rates;
-
-            return rates;
         }
-        finally
+
+        if (result.Count == 0)
         {
-            _ = ExchangeRatesSemaphore.Release();
+            throw new InvalidOperationException(
+                $"Federal Reserve returned no exchange rates on or before {requestedDateOnly:yyyy-MM-dd}.");
         }
+
+        return result;
     }
 
     private static TimeZoneInfo FindFederalReserveTimeZone()
@@ -165,94 +184,104 @@ public class FederalReserveSystem : IFederalReserveSystem
         }
     }
 
-    private async Task<IReadOnlyCollection<ExchangeRate>> GetExchangeRatesCoreAsync(
-        Uri dataUrl,
+    private static async Task<IReadOnlyCollection<RawExchangeRate>> GetRawExchangeRatesAsync(
+        HttpClient httpClient,
+        TimeProvider timeProvider,
         CancellationToken cancellationToken)
     {
-        var response = await this.httpClient.GetAsync(dataUrl, cancellationToken).ConfigureAwait(false);
-        using (response)
+        await ExchangeRatesSemaphore.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
         {
+            var now = timeProvider.GetUtcNow();
+            if (exchangeRatesCache is not null && now < exchangeRatesCacheExpiration)
+            {
+                return exchangeRatesCache;
+            }
+
+            using var response = await httpClient.GetAsync(
+                DataUrl,
+                HttpCompletionOption.ResponseHeadersRead,
+                cancellationToken).ConfigureAwait(false);
             _ = response.EnsureSuccessStatusCode();
 
-            var content = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-
-            if (string.IsNullOrWhiteSpace(content))
+            var zipStream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
+            await using (zipStream.ConfigureAwait(false))
             {
-                throw new InvalidOperationException(
-                    string.Create(CultureInfo.InvariantCulture,
-                        $"Federal Reserve returned an empty exchange rate document from {dataUrl}."));
+                var result = await ReadRawExchangeRatesAsync(zipStream, cancellationToken).ConfigureAwait(false);
+                exchangeRatesCache = result;
+                exchangeRatesCacheExpiration = timeProvider.GetUtcNow().Add(ExchangeRatesCacheDuration);
+                return result;
             }
+        }
+        finally
+        {
+            _ = ExchangeRatesSemaphore.Release();
+        }
+    }
 
-            var xdoc = XDocument.Parse(content);
-
-            var result = new List<ExchangeRate>();
-
-            var seriesElements = xdoc
-                ?.Element("{http://www.SDMX.org/resources/SDMXML/schemas/v1_0/message}MessageGroup")
-                ?.Element("{http://www.federalreserve.gov/structure/compact/common}DataSet")
-                ?.Elements("{http://www.federalreserve.gov/structure/compact/H10_H10}Series") ?? [];
-
-            foreach (var seriesElement in seriesElements)
+    private static async Task<IReadOnlyCollection<RawExchangeRate>> ReadRawExchangeRatesAsync(
+        Stream zipStream,
+        CancellationToken cancellationToken)
+    {
+        var archive = new ZipArchive(zipStream, ZipArchiveMode.Read);
+        await using (archive.ConfigureAwait(false))
+        {
+            var dataEntry = archive.GetEntry("H10_data.xml")
+                ?? throw new InvalidDataException("Federal Reserve H.10 archive did not contain H10_data.xml.");
+            var dataStream = await dataEntry.OpenAsync(cancellationToken).ConfigureAwait(false);
+            await using (dataStream.ConfigureAwait(false))
             {
-                var currencyCode = seriesElement?.Attribute("CURRENCY")?.Value;
-                var fx = seriesElement?.Attribute("FX")?.Value;
+                using var xmlReader = XmlReader.Create(dataStream, new XmlReaderSettings { Async = true });
+                var xdoc = await XDocument.LoadAsync(xmlReader, LoadOptions.None, cancellationToken)
+                    .ConfigureAwait(false);
+                var result = new List<RawExchangeRate>();
+                var seriesElements = xdoc
+                    .Element("{http://www.SDMX.org/resources/SDMXML/schemas/v1_0/message}MessageGroup")
+                    ?.Element("{http://www.federalreserve.gov/structure/compact/common}DataSet")
+                    ?.Elements("{http://www.federalreserve.gov/structure/compact/H10_H10}Series") ?? [];
 
-                if (!string.Equals(currencyCode, "NA", StringComparison.Ordinal)
-                    && currencyCode is not null
-                    && fx is not null)
+                foreach (var seriesElement in seriesElements)
                 {
-                    var rates = new Dictionary<DateTimeOffset, decimal>();
+                    var fx = seriesElement?.Attribute("FX")?.Value;
+                    var seriesName = seriesElement?.Attribute("SERIES_NAME")?.Value;
 
-                    var obsElements = seriesElement?.Elements(
-                        "{http://www.federalreserve.gov/structure/compact/common}Obs") ?? [];
-
-                    foreach (var obsElement in obsElements)
+                    if (!string.IsNullOrWhiteSpace(fx)
+                        && seriesName?.StartsWith("RXI", StringComparison.OrdinalIgnoreCase) == true)
                     {
-                        var obsStatus = obsElement?.Attribute("OBS_STATUS")?.Value;
-                        if (!string.Equals(obsStatus, "ND", StringComparison.Ordinal))
+                        var obsElements = seriesElement?.Elements(
+                            "{http://www.federalreserve.gov/structure/compact/common}Obs") ?? [];
+
+                        foreach (var obsElement in obsElements)
                         {
-                            var obsValue = decimal.Parse(obsElement?.Attribute("OBS_VALUE")?.Value ?? string.Empty,
-                                EnglishUnitedStates);
-                            var period = DateTimeOffset.Parse(
-                                obsElement?.Attribute("TIME_PERIOD")?.Value ?? string.Empty,
-                                EnglishUnitedStates);
+                            var obsStatus = obsElement?.Attribute("OBS_STATUS")?.Value;
+                            if (!string.Equals(obsStatus, "ND", StringComparison.Ordinal))
+                            {
+                                var obsValue = decimal.Parse(
+                                    obsElement?.Attribute("OBS_VALUE")?.Value ?? string.Empty,
+                                    EnglishUnitedStates);
+                                var period = DateOnly.ParseExact(
+                                    obsElement?.Attribute("TIME_PERIOD")?.Value ?? string.Empty,
+                                    "yyyy-MM-dd",
+                                    CultureInfo.InvariantCulture);
 
-                            var obsValueRate = IsCurrencyPerUsdSeries(seriesElement)
-                                ? obsValue
-                                : decimal.One / obsValue;
+                                var obsValueRate = IsCurrencyPerUsdSeries(seriesElement)
+                                    ? obsValue
+                                    : decimal.One / obsValue;
 
-                            rates.Add(period, obsValueRate);
+                                result.Add(new RawExchangeRate(fx, period, obsValueRate));
+                            }
                         }
                     }
-
-                    var date = rates.Keys.Max();
-                    var rate = rates[date];
-
-                    if (string.Equals(fx, "ZAL", StringComparison.Ordinal))
-                    {
-                        result.Add(new ExchangeRate(
-                            this.currencyPairFactory.Create(UnitedStatesDollar,
-                                this.currencyFactory.Create(currencyCode)), date,
-                            rate));
-                    }
-                    else if (string.Equals(fx, "VEB", StringComparison.Ordinal))
-                    {
-                        result.Add(new ExchangeRate(
-                            this.currencyPairFactory.Create(UnitedStatesDollar, this.currencyFactory.Create("VEF")),
-                            date,
-                            rate));
-                    }
-                    else
-                    {
-                        result.Add(new ExchangeRate(
-                            this.currencyPairFactory.Create(UnitedStatesDollar, this.currencyFactory.Create(fx)),
-                            date,
-                            rate));
-                    }
                 }
-            }
 
-            return result;
+                if (result.Count == 0)
+                {
+                    throw new InvalidDataException(
+                        "Federal Reserve H.10 archive contained no currency observations.");
+                }
+
+                return result;
+            }
         }
     }
 
@@ -270,4 +299,6 @@ public class FederalReserveSystem : IFederalReserveSystem
 
         return result;
     }
+
+    private sealed record RawExchangeRate(string CurrencyCode, DateOnly AsOn, decimal Rate);
 }
