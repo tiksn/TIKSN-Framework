@@ -45,7 +45,7 @@ public static class MediatRServiceConfigurationExtensions
     {
         ArgumentNullException.ThrowIfNull(configuration);
 
-        _ = configuration.AddOpenBehavior(typeof(TenantRequestBehavior<,,,>));
+        _ = configuration.AddOpenBehavior(typeof(TenantRequestPipelineBehavior<,>));
         return configuration;
     }
 
