@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using MediatR;
+using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
 using Shouldly;
 using TIKSN.Data;
@@ -148,6 +149,29 @@ public class TenantRequestBehaviorTests
         var result = await behavior.Handle(request, this._nextUnit, CancellationToken.None);
 
         result.ShouldBe(Unit.Value);
+    }
+
+    [Fact]
+    public async Task Handle_TenantPipelineBehavior_InfersIdentityTypesFromRequestAndProceeds()
+    {
+        var services = new ServiceCollection();
+        _ = services.AddSingleton(this._tenantIdProvider);
+        using var serviceProvider = services.BuildServiceProvider();
+        var behavior = new TenantRequestPipelineBehavior<RefTenantCommand, Unit>(serviceProvider);
+        var request = new RefTenantCommand(this._currentTenantId, []);
+        var nextCalled = false;
+
+        var result = await behavior.Handle(
+            request,
+            _ =>
+            {
+                nextCalled = true;
+                return Task.FromResult(Unit.Value);
+            },
+            CancellationToken.None);
+
+        result.ShouldBe(Unit.Value);
+        nextCalled.ShouldBeTrue();
     }
 
     [Fact]
