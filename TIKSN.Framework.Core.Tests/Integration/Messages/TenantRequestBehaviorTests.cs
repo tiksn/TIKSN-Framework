@@ -8,6 +8,7 @@ using NSubstitute;
 using Shouldly;
 using TIKSN.Data;
 using TIKSN.Data.BareEntityResolvers;
+using TIKSN.DependencyInjection;
 using TIKSN.Identity;
 using TIKSN.Integration.Messages;
 using TIKSN.Integration.Messages.Commands;
@@ -175,6 +176,32 @@ public class TenantRequestBehaviorTests
     }
 
     [Fact]
+    public async Task Handle_TenantPipelineBehavior_NonTenantRequestAndProceeds()
+    {
+        var services = new ServiceCollection();
+        _ = services.AddSingleton(this._tenantIdProvider);
+        _ = services.AddLogging();
+        _ = services.AddMediatR(cfg =>
+        {
+            cfg.Lifetime = ServiceLifetime.Scoped;
+            _ = cfg.RegisterServicesFromAssemblies(this.GetType().Assembly);
+            _ = cfg.AddTenantPipelineBehaviors();
+            _ = cfg.AddPagingQueryPipelineBehavior();
+            _ = cfg.AddValidationPipelineBehavior();
+        });
+
+        await using var serviceProvider = services.BuildServiceProvider();
+        var sender = serviceProvider.GetRequiredService<ISender>();
+        var request = new NonTenantCommand("US", "United States");
+
+        var result = await sender.Send(
+            request,
+            TestContext.Current.CancellationToken);
+
+        result.ShouldBe(Unit.Value);
+    }
+
+    [Fact]
     public async Task Handle_TenantQuery_OutboundMismatchedTenantId_ThrowsCrossTenantOutboundException()
     {
         var request = new RefTenantQuery(this._currentTenantId, []);
@@ -205,6 +232,15 @@ public class TenantRequestBehaviorTests
         var result = await behavior.Handle(request, nextQuery, CancellationToken.None);
 
         result.ShouldBe(validResponse);
+    }
+
+    public record NonTenantCommand(string CountryCode, string CountryName) : ICommand;
+
+    public class NonTenantCommandHandler : IRequestHandler<NonTenantCommand, Unit>
+    {
+        Task<Unit> IRequestHandler<NonTenantCommand, Unit>.Handle(NonTenantCommand request,
+            CancellationToken cancellationToken) =>
+            Task.FromResult(Unit.Value);
     }
 
     public class RefTenantCommand : ITenantEntityCommand<Guid, Guid>, ITenantEntityReferences<Guid>
