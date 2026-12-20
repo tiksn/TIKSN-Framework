@@ -1,3 +1,5 @@
+using LanguageExt;
+
 namespace TIKSN.Data.BareEntityResolvers;
 
 public class UserBareEntityResolver<TEntity, TEntityIdentity, TUserIdentity>
@@ -12,13 +14,14 @@ public class UserBareEntityResolver<TEntity, TEntityIdentity, TUserIdentity>
         IQueryRepository<TEntity, TEntityIdentity> queryRepository)
         => this.queryRepository = queryRepository ?? throw new ArgumentNullException(nameof(queryRepository));
 
-    public async Task<UserEntity<TEntityIdentity, TUserIdentity>> ResolveAsync(
+    public async Task<Option<UserEntity<TEntityIdentity, TUserIdentity>>> ResolveAsync(
         TEntityIdentity id,
         CancellationToken cancellationToken)
     {
-        var entity = await this.queryRepository.GetAsync(id, cancellationToken).ConfigureAwait(false);
+        var entity = await this.queryRepository.GetOrNoneAsync(id, cancellationToken).ConfigureAwait(false);
 
-        return new UserEntity<TEntityIdentity, TUserIdentity>(
-            entity.ID, entity.UserID);
+        return entity.Match(
+            Some: e => new UserEntity<TEntityIdentity, TUserIdentity>(e.ID, e.UserID),
+            None: () => Option<UserEntity<TEntityIdentity, TUserIdentity>>.None);
     }
 }

@@ -81,13 +81,17 @@ public class TenantRequestBehavior<TEntityIdentity, TTenantIdentity, TRequest, T
                 (IBareEntityResolver<TenantEntity<TEntityIdentity, TTenantIdentity>, TEntityIdentity>)
                 this._serviceProvider.GetRequiredService(bareEntityResolvers[affectingTenantEntity.EntityType]);
 
-            var bareTenantEntity = await bareEntityResolver
+            var bareTenantEntityMaybe = await bareEntityResolver
                 .ResolveAsync(affectingTenantEntity.EntityID, cancellationToken)
                 .ConfigureAwait(false);
-            if (bareTenantEntity.TenantID.Equals(default) || !bareTenantEntity.TenantID.Equals(tenantId))
+
+            _ = await bareTenantEntityMaybe.IfSomeAsync(bareTenantEntity =>
             {
-                throw new CrossTenantInboundUnauthorizedAccessException();
-            }
+                if (bareTenantEntity.TenantID.Equals(default) || !bareTenantEntity.TenantID.Equals(tenantId))
+                {
+                    throw new CrossTenantInboundUnauthorizedAccessException();
+                }
+            }).ConfigureAwait(false);
         }
     }
 

@@ -107,8 +107,9 @@ public class TenantRequestBehaviorTests
 
         var resolver = Substitute.For<IBareEntityResolver<TenantEntity<Guid, Guid>, Guid>>();
         _ = resolver.ResolveAsync(entityId, Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<TenantEntity<Guid, Guid>>(new TestEntity(entityId,
-                Guid.NewGuid()))); // Mismatched tenant
+            .Returns(Task.FromResult(
+                LanguageExt.Option<TenantEntity<Guid, Guid>>.Some(new TestEntity(entityId,
+                    Guid.NewGuid())))); // Mismatched tenant
 
         var resolverType =
             typeof(IBareEntityResolver<,,>).MakeGenericType(typeof(TestEntity), typeof(TenantEntity<Guid, Guid>),
@@ -135,8 +136,9 @@ public class TenantRequestBehaviorTests
 
         var resolver = Substitute.For<IBareEntityResolver<TenantEntity<Guid, Guid>, Guid>>();
         _ = resolver.ResolveAsync(entityId, Arg.Any<CancellationToken>())
-            .Returns(Task.FromResult<TenantEntity<Guid, Guid>>(new TestEntity(entityId,
-                this._currentTenantId))); // Matching tenant
+            .Returns(Task.FromResult(
+                LanguageExt.Option<TenantEntity<Guid, Guid>>.Some(new TestEntity(entityId,
+                    this._currentTenantId)))); // Matching tenant
 
         var resolverType =
             typeof(IBareEntityResolver<,,>).MakeGenericType(typeof(TestEntity), typeof(TenantEntity<Guid, Guid>),

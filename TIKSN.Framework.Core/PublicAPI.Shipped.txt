@@ -822,16 +822,12 @@ TIKSN.Data.AzureTable.IAzureTableRepository<T>.ReplaceAsync(T entity, System.Thr
 TIKSN.Data.AzureTable.IAzureTableRepositoryInitializer<T>
 TIKSN.Data.AzureTable.IAzureTableRepositoryInitializer<T>.InitializeAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 TIKSN.Data.BareEntityResolvers.IBareEntityResolver<TBareEntity, TIdentity>
-TIKSN.Data.BareEntityResolvers.IBareEntityResolver<TBareEntity, TIdentity>.ResolveAsync(TIdentity id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<TBareEntity>!
 TIKSN.Data.BareEntityResolvers.IBareEntityResolver<TEntity, TBareEntity, TIdentity>
 TIKSN.Data.BareEntityResolvers.TenantBareEntityResolver<TEntity, TEntityIdentity, TTenantIdentity>
-TIKSN.Data.BareEntityResolvers.TenantBareEntityResolver<TEntity, TEntityIdentity, TTenantIdentity>.ResolveAsync(TEntityIdentity id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<TIKSN.Data.TenantEntity<TEntityIdentity, TTenantIdentity>!>!
 TIKSN.Data.BareEntityResolvers.TenantBareEntityResolver<TEntity, TEntityIdentity, TTenantIdentity>.TenantBareEntityResolver(TIKSN.Data.IQueryRepository<TEntity, TEntityIdentity>! queryRepository) -> void
 TIKSN.Data.BareEntityResolvers.TenantUserBareEntityResolver<TEntity, TEntityIdentity, TTenantIdentity, TUserIdentity>
-TIKSN.Data.BareEntityResolvers.TenantUserBareEntityResolver<TEntity, TEntityIdentity, TTenantIdentity, TUserIdentity>.ResolveAsync(TEntityIdentity id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<TIKSN.Data.TenantUserEntity<TEntityIdentity, TTenantIdentity, TUserIdentity>!>!
 TIKSN.Data.BareEntityResolvers.TenantUserBareEntityResolver<TEntity, TEntityIdentity, TTenantIdentity, TUserIdentity>.TenantUserBareEntityResolver(TIKSN.Data.IQueryRepository<TEntity, TEntityIdentity>! queryRepository) -> void
 TIKSN.Data.BareEntityResolvers.UserBareEntityResolver<TEntity, TEntityIdentity, TUserIdentity>
-TIKSN.Data.BareEntityResolvers.UserBareEntityResolver<TEntity, TEntityIdentity, TUserIdentity>.ResolveAsync(TEntityIdentity id, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<TIKSN.Data.UserEntity<TEntityIdentity, TUserIdentity>!>!
 TIKSN.Data.BareEntityResolvers.UserBareEntityResolver<TEntity, TEntityIdentity, TUserIdentity>.UserBareEntityResolver(TIKSN.Data.IQueryRepository<TEntity, TEntityIdentity>! queryRepository) -> void
 TIKSN.Data.BatchOperationHelper
 TIKSN.Data.Cache.CacheDecoratorBase<T>
