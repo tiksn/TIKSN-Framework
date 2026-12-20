@@ -1,3 +1,5 @@
+using LanguageExt;
+
 namespace TIKSN.Data.BareEntityResolvers;
 
 #pragma warning disable S2326 // Unused type parameters should be removed
@@ -12,7 +14,7 @@ public interface IBareEntityResolver<TBareEntity, in TIdentity>
     where TBareEntity : IEntity<TIdentity>
     where TIdentity : IEquatable<TIdentity>
 {
-    public Task<TBareEntity> ResolveAsync(
+    public Task<Option<TBareEntity>> ResolveAsync(
         TIdentity id,
         CancellationToken cancellationToken);
 }
