@@ -17,7 +17,7 @@
     <PackageVersion Include="DotNext.Net.Cluster" Version="6.17.0" />
     <PackageVersion Include="DotNext.Threading" Version="6.17.0" />
     <PackageVersion Include="FluentValidation" Version="12.2.0" />
-    <PackageVersion Include="Google.Protobuf" Version="3.37.0" />
+    <PackageVersion Include="Google.Protobuf" Version="3.37.1" />
     <PackageVersion Include="Grpc.Tools" Version="2.86.0" />
     <PackageVersion Include="IdGen" Version="3.0.7" />
     <PackageVersion Include="LanguageExt.Core" Version="4.4.9" />
